@@ -1,6 +1,6 @@
 algorithm,cost_cohens_d,cost_interpretation,latency_cohens_d,latency_interpretation,cmov4_better_cost,cmov4_better_latency
-GA,2.5292551796359155,Large,0.8816428890289569,Large,False,False
+GA,-0.4370005156952185,Small,0.9571070343194877,Large,True,False
 GreedyCost,0.0,Negligible,,Large,False,False
 GreedyLatency,-281932917288466.9,Large,inf,Large,True,False
-Random,-3.7437841469111133,Large,-2.085930320810794,Large,True,True
-WeightedSum,159992606436706.56,Large,54357648985517.78,Large,False,False
+Random,-3.5356975200614396,Large,-1.598103357359123,Large,True,True
+WeightedSum,-47565369481183.03,Large,173944476753651.34,Large,True,False

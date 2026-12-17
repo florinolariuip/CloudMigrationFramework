@@ -2063,6 +2063,18 @@ class ServiceDataCache:
                 else:
                     validated_count += 1
 
+        # Services for which the live API returned no price at all must not
+        # silently resolve to $0.00 downstream (get_static_cost_for_service
+        # defaults to 0.0 for unknown keys): fill them from the static baseline
+        # and flag them explicitly.
+        if enforce:
+            for service, price in baseline.items():
+                if service not in corrected_costs:
+                    corrected_costs[service] = price
+                    alerts.append(
+                        f"FILLED {service}: no live price returned -> static baseline ${price:.2f}"
+                    )
+
         return {
             "alerts": alerts,
             "validated_services": validated_count,

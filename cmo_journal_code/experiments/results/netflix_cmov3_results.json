@@ -6,16 +6,16 @@
     "max_providers": 3
   },
   "search_space": 1594323,
-  "feasible_count": 36,
+  "feasible_count": 38,
   "pruning_rate_pct": 100.0,
   "pareto_size": 2,
-  "hypervolume": 6162.88,
+  "hypervolume": 6104.21,
   "spacing": 0.0,
   "timing_ms": {
-    "csp": 1.8,
-    "rules": 1.2,
+    "csp": 1.7,
+    "rules": 1.1,
     "pareto": 0.1,
-    "total": 3.2
+    "total": 3.0
   },
   "solutions": {
     "min_cost": {

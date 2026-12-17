@@ -52,7 +52,10 @@
     "Azure Load Balancer": 50,
     "Azure Monitor": 35,
     "Azure Backup": 55,
-    "Azure Functions": 8
+    "Azure Functions": 8,
+    "Azure AD": 0,
+    "Azure Storage": 25,
+    "Azure Cosmos DB": 30
   },
   "pricing_sources": {
     "aws": "AWS Pricing API (Live)",
@@ -60,7 +63,7 @@
     "gcp": "GCP Billing API (Live)",
     "success_rate": "100.0%",
     "live_services": 47,
-    "fallback_services": 5,
+    "fallback_services": 8,
     "price_validation": {
       "alerts": [
         "CORRECTED AWS QuickSight: $200.00 outside range $45.0-$180.0 -> replaced with static baseline $90.00",
@@ -153,7 +156,10 @@
       "CORRECTED Azure Synapse: $5511.50 outside range $47.5-$190.0 -> replaced with static baseline $95.00",
       "CORRECTED Azure Event Hubs: $10.95 outside range $20.0-$80.0 -> replaced with static baseline $40.00",
       "CORRECTED Azure IoT Hub: $250.00 outside range $22.5-$90.0 -> replaced with static baseline $45.00",
-      "CORRECTED GCP Firestore: $18.60 outside range $39.0-$156.0 -> replaced with static baseline $78.00"
+      "CORRECTED GCP Firestore: $18.60 outside range $39.0-$156.0 -> replaced with static baseline $78.00",
+      "FILLED Azure AD: no live price returned -> static baseline $0.00",
+      "FILLED Azure Storage: no live price returned -> static baseline $25.00",
+      "FILLED Azure Cosmos DB: no live price returned -> static baseline $30.00"
     ],
     "validated_services": 39,
     "total_checked": 51,
@@ -210,7 +216,10 @@
       "Azure Load Balancer": 50,
       "Azure Monitor": 35,
       "Azure Backup": 55,
-      "Azure Functions": 8
+      "Azure Functions": 8,
+      "Azure AD": 0,
+      "Azure Storage": 25,
+      "Azure Cosmos DB": 30
     }
   },
   "api_status": {

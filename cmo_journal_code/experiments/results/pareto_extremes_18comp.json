@@ -5,26 +5,26 @@
   "hypervolume": null,
   "min_cost": {
     "configuration": {
+      "message_queue": "AWS SQS",
       "monitoring": "AWS CloudWatch",
+      "encryption": "GCP Cloud KMS",
       "api_gateway": "GCP API Gateway",
-      "backup": "AWS Backup",
+      "cache": "GCP Memorystore",
       "nosql_database": "AWS DynamoDB",
+      "application_server": "AWS EC2",
+      "database": "AWS RDS",
       "storage": "GCP Cloud Storage",
       "event_streaming": "AWS Kinesis",
-      "encryption": "GCP Cloud KMS",
-      "application_server": "AWS EC2",
-      "load_balancer": "AWS ALB",
-      "identity_management": "AWS IAM",
-      "analytics": "GCP BigQuery",
-      "message_queue": "AWS SQS",
+      "backup": "AWS Backup",
       "cdn": "GCP Cloud CDN",
-      "cache": "GCP Memorystore",
-      "database": "AWS RDS",
-      "containers": "AWS EKS",
+      "load_balancer": "AWS ALB",
+      "analytics": "GCP BigQuery",
+      "identity_management": "AWS IAM",
       "iot_platform": "Azure IoT Hub",
+      "containers": "AWS EKS",
       "serverless_compute": "AWS Lambda"
     },
-    "cost": 761.0999999999999,
+    "cost": 761.1,
     "latency": 20.5,
     "providers": 3,
     "providerDistribution": {
@@ -46,21 +46,6 @@
         "weight": 1.0
       },
       {
-        "rule": "Low cost reward (<$2000)",
-        "impact": 12.0,
-        "weight": 1.0
-      },
-      {
-        "rule": "IoT platform efficiency (<$2500)",
-        "impact": 7.0,
-        "weight": 1.0
-      },
-      {
-        "rule": "Backup redundancy reward (<$4250)",
-        "impact": 7.0,
-        "weight": 1.0
-      },
-      {
         "rule": "NoSQL performance reward (<$3000)",
         "impact": 8.0,
         "weight": 1.0
@@ -76,18 +61,18 @@
         "weight": 1.0
       },
       {
-        "rule": "Excellent performance (<80ms)",
-        "impact": 15.0,
+        "rule": "Low cost reward (<$2000)",
+        "impact": 12.0,
         "weight": 1.0
       },
       {
-        "rule": "Event streaming efficiency (<50ms)",
-        "impact": 10.0,
+        "rule": "IoT platform efficiency (<$2500)",
+        "impact": 7.0,
         "weight": 1.0
       },
       {
-        "rule": "Caching performance boost (<60ms)",
-        "impact": 8.0,
+        "rule": "Backup redundancy reward (<$4250)",
+        "impact": 7.0,
         "weight": 1.0
       },
       {
@@ -96,8 +81,23 @@
         "weight": 1.0
       },
       {
+        "rule": "Event streaming efficiency (<50ms)",
+        "impact": 10.0,
+        "weight": 1.0
+      },
+      {
+        "rule": "Excellent performance (<80ms)",
+        "impact": 15.0,
+        "weight": 1.0
+      },
+      {
         "rule": "CDN latency reduction (<70ms)",
         "impact": 6.0,
+        "weight": 1.0
+      },
+      {
+        "rule": "Caching performance boost (<60ms)",
+        "impact": 8.0,
         "weight": 1.0
       },
       {
@@ -121,26 +121,26 @@
   },
   "balanced": {
     "configuration": {
+      "message_queue": "AWS SQS",
       "monitoring": "AWS CloudWatch",
+      "encryption": "AWS KMS",
       "api_gateway": "AWS API Gateway",
-      "backup": "AWS Backup",
+      "cache": "AWS ElastiCache",
       "nosql_database": "AWS DynamoDB",
+      "application_server": "AWS EC2",
+      "database": "AWS RDS",
       "storage": "AWS S3",
       "event_streaming": "AWS Kinesis",
-      "encryption": "AWS KMS",
-      "application_server": "AWS EC2",
-      "load_balancer": "AWS ALB",
-      "identity_management": "AWS IAM",
-      "analytics": "AWS QuickSight",
-      "message_queue": "AWS SQS",
+      "backup": "AWS Backup",
       "cdn": "AWS CloudFront",
-      "cache": "AWS ElastiCache",
-      "database": "AWS RDS",
-      "containers": "AWS EKS",
+      "load_balancer": "AWS ALB",
+      "analytics": "AWS QuickSight",
+      "identity_management": "AWS IAM",
       "iot_platform": "Azure IoT Hub",
+      "containers": "AWS EKS",
       "serverless_compute": "AWS Lambda"
     },
-    "cost": 821.3,
+    "cost": 821.3000000000001,
     "latency": 14.333333333333334,
     "providers": 2,
     "providerDistribution": {
@@ -150,11 +150,6 @@
     "score": 150,
     "raw_score": 214.0,
     "evaluationLog": [
-      {
-        "rule": "Vendor diversification reward (2 providers)",
-        "impact": 6.0,
-        "weight": 1.0
-      },
       {
         "rule": "Encryption compliance bonus",
         "impact": 9.0,
@@ -166,18 +161,8 @@
         "weight": 1.0
       },
       {
-        "rule": "Low cost reward (<$2000)",
-        "impact": 12.0,
-        "weight": 1.0
-      },
-      {
-        "rule": "IoT platform efficiency (<$2500)",
-        "impact": 7.0,
-        "weight": 1.0
-      },
-      {
-        "rule": "Backup redundancy reward (<$4250)",
-        "impact": 7.0,
+        "rule": "Vendor diversification reward (2 providers)",
+        "impact": 6.0,
         "weight": 1.0
       },
       {
@@ -196,18 +181,18 @@
         "weight": 1.0
       },
       {
-        "rule": "Excellent performance (<80ms)",
-        "impact": 15.0,
+        "rule": "Low cost reward (<$2000)",
+        "impact": 12.0,
         "weight": 1.0
       },
       {
-        "rule": "Event streaming efficiency (<50ms)",
-        "impact": 10.0,
+        "rule": "IoT platform efficiency (<$2500)",
+        "impact": 7.0,
         "weight": 1.0
       },
       {
-        "rule": "Caching performance boost (<60ms)",
-        "impact": 8.0,
+        "rule": "Backup redundancy reward (<$4250)",
+        "impact": 7.0,
         "weight": 1.0
       },
       {
@@ -216,8 +201,23 @@
         "weight": 1.0
       },
       {
+        "rule": "Event streaming efficiency (<50ms)",
+        "impact": 10.0,
+        "weight": 1.0
+      },
+      {
+        "rule": "Excellent performance (<80ms)",
+        "impact": 15.0,
+        "weight": 1.0
+      },
+      {
         "rule": "CDN latency reduction (<70ms)",
         "impact": 6.0,
+        "weight": 1.0
+      },
+      {
+        "rule": "Caching performance boost (<60ms)",
+        "impact": 8.0,
         "weight": 1.0
       },
       {
@@ -241,26 +241,26 @@
   },
   "min_latency": {
     "configuration": {
+      "message_queue": "Azure Service Bus",
       "monitoring": "Azure Monitor",
+      "encryption": "Azure Key Vault",
       "api_gateway": "Azure API Management",
-      "backup": "Azure Backup",
+      "cache": "Azure Cache",
       "nosql_database": "Azure Cosmos DB",
+      "application_server": "Azure VM",
+      "database": "Azure SQL",
       "storage": "Azure Storage",
       "event_streaming": "Azure Event Hubs",
-      "encryption": "Azure Key Vault",
-      "application_server": "Azure VM",
-      "load_balancer": "Azure Load Balancer",
-      "identity_management": "Azure AD",
-      "analytics": "Azure Synapse",
-      "message_queue": "Azure Service Bus",
+      "backup": "Azure Backup",
       "cdn": "Azure CDN",
-      "cache": "Azure Cache",
-      "database": "Azure SQL",
-      "containers": "Azure AKS",
+      "load_balancer": "Azure Load Balancer",
+      "analytics": "Azure Synapse",
+      "identity_management": "Azure AD",
       "iot_platform": "Azure IoT Hub",
+      "containers": "Azure AKS",
       "serverless_compute": "Azure Functions"
     },
-    "cost": 866.6,
+    "cost": 921.6,
     "latency": 11.055555555555555,
     "providers": 1,
     "providerDistribution": {
@@ -270,28 +270,13 @@
     "raw_score": 223.0,
     "evaluationLog": [
       {
-        "rule": "Encryption compliance bonus",
-        "impact": 9.0,
-        "weight": 1.0
-      },
-      {
         "rule": "Single provider consistency",
         "impact": 10.0,
         "weight": 1.0
       },
       {
-        "rule": "Low cost reward (<$2000)",
-        "impact": 12.0,
-        "weight": 1.0
-      },
-      {
-        "rule": "IoT platform efficiency (<$2500)",
-        "impact": 7.0,
-        "weight": 1.0
-      },
-      {
-        "rule": "Backup redundancy reward (<$4250)",
-        "impact": 7.0,
+        "rule": "Encryption compliance bonus",
+        "impact": 9.0,
         "weight": 1.0
       },
       {
@@ -310,18 +295,18 @@
         "weight": 1.0
       },
       {
-        "rule": "Excellent performance (<80ms)",
-        "impact": 15.0,
+        "rule": "Low cost reward (<$2000)",
+        "impact": 12.0,
         "weight": 1.0
       },
       {
-        "rule": "Event streaming efficiency (<50ms)",
-        "impact": 10.0,
+        "rule": "IoT platform efficiency (<$2500)",
+        "impact": 7.0,
         "weight": 1.0
       },
       {
-        "rule": "Caching performance boost (<60ms)",
-        "impact": 8.0,
+        "rule": "Backup redundancy reward (<$4250)",
+        "impact": 7.0,
         "weight": 1.0
       },
       {
@@ -330,8 +315,23 @@
         "weight": 1.0
       },
       {
+        "rule": "Event streaming efficiency (<50ms)",
+        "impact": 10.0,
+        "weight": 1.0
+      },
+      {
+        "rule": "Excellent performance (<80ms)",
+        "impact": 15.0,
+        "weight": 1.0
+      },
+      {
         "rule": "CDN latency reduction (<70ms)",
         "impact": 6.0,
+        "weight": 1.0
+      },
+      {
+        "rule": "Caching performance boost (<60ms)",
+        "impact": 8.0,
         "weight": 1.0
       },
       {
@@ -356,26 +356,26 @@
   "all_pareto": [
     {
       "configuration": {
+        "message_queue": "AWS SQS",
         "monitoring": "AWS CloudWatch",
+        "encryption": "GCP Cloud KMS",
         "api_gateway": "GCP API Gateway",
-        "backup": "AWS Backup",
+        "cache": "GCP Memorystore",
         "nosql_database": "AWS DynamoDB",
+        "application_server": "AWS EC2",
+        "database": "AWS RDS",
         "storage": "GCP Cloud Storage",
         "event_streaming": "AWS Kinesis",
-        "encryption": "GCP Cloud KMS",
-        "application_server": "AWS EC2",
-        "load_balancer": "AWS ALB",
-        "identity_management": "AWS IAM",
-        "analytics": "GCP BigQuery",
-        "message_queue": "AWS SQS",
+        "backup": "AWS Backup",
         "cdn": "GCP Cloud CDN",
-        "cache": "GCP Memorystore",
-        "database": "AWS RDS",
-        "containers": "AWS EKS",
+        "load_balancer": "AWS ALB",
+        "analytics": "GCP BigQuery",
+        "identity_management": "AWS IAM",
         "iot_platform": "Azure IoT Hub",
+        "containers": "AWS EKS",
         "serverless_compute": "AWS Lambda"
       },
-      "cost": 761.0999999999999,
+      "cost": 761.1,
       "latency": 20.5,
       "providers": 3,
       "providerDistribution": {
@@ -397,21 +397,6 @@
           "weight": 1.0
         },
         {
-          "rule": "Low cost reward (<$2000)",
-          "impact": 12.0,
-          "weight": 1.0
-        },
-        {
-          "rule": "IoT platform efficiency (<$2500)",
-          "impact": 7.0,
-          "weight": 1.0
-        },
-        {
-          "rule": "Backup redundancy reward (<$4250)",
-          "impact": 7.0,
-          "weight": 1.0
-        },
-        {
           "rule": "NoSQL performance reward (<$3000)",
           "impact": 8.0,
           "weight": 1.0
@@ -427,18 +412,18 @@
           "weight": 1.0
         },
         {
-          "rule": "Excellent performance (<80ms)",
-          "impact": 15.0,
+          "rule": "Low cost reward (<$2000)",
+          "impact": 12.0,
           "weight": 1.0
         },
         {
-          "rule": "Event streaming efficiency (<50ms)",
-          "impact": 10.0,
+          "rule": "IoT platform efficiency (<$2500)",
+          "impact": 7.0,
           "weight": 1.0
         },
         {
-          "rule": "Caching performance boost (<60ms)",
-          "impact": 8.0,
+          "rule": "Backup redundancy reward (<$4250)",
+          "impact": 7.0,
           "weight": 1.0
         },
         {
@@ -447,8 +432,23 @@
           "weight": 1.0
         },
         {
+          "rule": "Event streaming efficiency (<50ms)",
+          "impact": 10.0,
+          "weight": 1.0
+        },
+        {
+          "rule": "Excellent performance (<80ms)",
+          "impact": 15.0,
+          "weight": 1.0
+        },
+        {
           "rule": "CDN latency reduction (<70ms)",
           "impact": 6.0,
+          "weight": 1.0
+        },
+        {
+          "rule": "Caching performance boost (<60ms)",
+          "impact": 8.0,
           "weight": 1.0
         },
         {
@@ -472,26 +472,26 @@
     },
     {
       "configuration": {
+        "message_queue": "AWS SQS",
         "monitoring": "AWS CloudWatch",
+        "encryption": "AWS KMS",
         "api_gateway": "AWS API Gateway",
-        "backup": "AWS Backup",
+        "cache": "AWS ElastiCache",
         "nosql_database": "AWS DynamoDB",
+        "application_server": "AWS EC2",
+        "database": "AWS RDS",
         "storage": "AWS S3",
         "event_streaming": "Azure Event Hubs",
-        "encryption": "AWS KMS",
-        "application_server": "AWS EC2",
-        "load_balancer": "AWS ALB",
-        "identity_management": "AWS IAM",
-        "analytics": "AWS QuickSight",
-        "message_queue": "AWS SQS",
+        "backup": "AWS Backup",
         "cdn": "AWS CloudFront",
-        "cache": "AWS ElastiCache",
-        "database": "AWS RDS",
-        "containers": "AWS EKS",
+        "load_balancer": "AWS ALB",
+        "analytics": "AWS QuickSight",
+        "identity_management": "AWS IAM",
         "iot_platform": "Azure IoT Hub",
+        "containers": "AWS EKS",
         "serverless_compute": "Azure Functions"
       },
-      "cost": 826.3,
+      "cost": 826.3000000000001,
       "latency": 14.0,
       "providers": 2,
       "providerDistribution": {
@@ -502,11 +502,6 @@
       "raw_score": 214.0,
       "evaluationLog": [
         {
-          "rule": "Vendor diversification reward (2 providers)",
-          "impact": 6.0,
-          "weight": 1.0
-        },
-        {
           "rule": "Encryption compliance bonus",
           "impact": 9.0,
           "weight": 1.0
@@ -517,18 +512,8 @@
           "weight": 1.0
         },
         {
-          "rule": "Low cost reward (<$2000)",
-          "impact": 12.0,
-          "weight": 1.0
-        },
-        {
-          "rule": "IoT platform efficiency (<$2500)",
-          "impact": 7.0,
-          "weight": 1.0
-        },
-        {
-          "rule": "Backup redundancy reward (<$4250)",
-          "impact": 7.0,
+          "rule": "Vendor diversification reward (2 providers)",
+          "impact": 6.0,
           "weight": 1.0
         },
         {
@@ -547,18 +532,18 @@
           "weight": 1.0
         },
         {
-          "rule": "Excellent performance (<80ms)",
-          "impact": 15.0,
+          "rule": "Low cost reward (<$2000)",
+          "impact": 12.0,
           "weight": 1.0
         },
         {
-          "rule": "Event streaming efficiency (<50ms)",
-          "impact": 10.0,
+          "rule": "IoT platform efficiency (<$2500)",
+          "impact": 7.0,
           "weight": 1.0
         },
         {
-          "rule": "Caching performance boost (<60ms)",
-          "impact": 8.0,
+          "rule": "Backup redundancy reward (<$4250)",
+          "impact": 7.0,
           "weight": 1.0
         },
         {
@@ -567,8 +552,23 @@
           "weight": 1.0
         },
         {
+          "rule": "Event streaming efficiency (<50ms)",
+          "impact": 10.0,
+          "weight": 1.0
+        },
+        {
+          "rule": "Excellent performance (<80ms)",
+          "impact": 15.0,
+          "weight": 1.0
+        },
+        {
           "rule": "CDN latency reduction (<70ms)",
           "impact": 6.0,
+          "weight": 1.0
+        },
+        {
+          "rule": "Caching performance boost (<60ms)",
+          "impact": 8.0,
           "weight": 1.0
         },
         {
@@ -592,26 +592,26 @@
     },
     {
       "configuration": {
+        "message_queue": "AWS SQS",
         "monitoring": "AWS CloudWatch",
+        "encryption": "AWS KMS",
         "api_gateway": "AWS API Gateway",
-        "backup": "AWS Backup",
+        "cache": "AWS ElastiCache",
         "nosql_database": "AWS DynamoDB",
+        "application_server": "AWS EC2",
+        "database": "AWS RDS",
         "storage": "AWS S3",
         "event_streaming": "AWS Kinesis",
-        "encryption": "AWS KMS",
-        "application_server": "AWS EC2",
-        "load_balancer": "AWS ALB",
-        "identity_management": "AWS IAM",
-        "analytics": "AWS QuickSight",
-        "message_queue": "AWS SQS",
+        "backup": "AWS Backup",
         "cdn": "AWS CloudFront",
-        "cache": "AWS ElastiCache",
-        "database": "AWS RDS",
-        "containers": "AWS EKS",
+        "load_balancer": "AWS ALB",
+        "analytics": "AWS QuickSight",
+        "identity_management": "AWS IAM",
         "iot_platform": "Azure IoT Hub",
+        "containers": "AWS EKS",
         "serverless_compute": "AWS Lambda"
       },
-      "cost": 821.3,
+      "cost": 821.3000000000001,
       "latency": 14.333333333333334,
       "providers": 2,
       "providerDistribution": {
@@ -622,11 +622,6 @@
       "raw_score": 214.0,
       "evaluationLog": [
         {
-          "rule": "Vendor diversification reward (2 providers)",
-          "impact": 6.0,
-          "weight": 1.0
-        },
-        {
           "rule": "Encryption compliance bonus",
           "impact": 9.0,
           "weight": 1.0
@@ -637,18 +632,8 @@
           "weight": 1.0
         },
         {
-          "rule": "Low cost reward (<$2000)",
-          "impact": 12.0,
-          "weight": 1.0
-        },
-        {
-          "rule": "IoT platform efficiency (<$2500)",
-          "impact": 7.0,
-          "weight": 1.0
-        },
-        {
-          "rule": "Backup redundancy reward (<$4250)",
-          "impact": 7.0,
+          "rule": "Vendor diversification reward (2 providers)",
+          "impact": 6.0,
           "weight": 1.0
         },
         {
@@ -667,18 +652,18 @@
           "weight": 1.0
         },
         {
-          "rule": "Excellent performance (<80ms)",
-          "impact": 15.0,
+          "rule": "Low cost reward (<$2000)",
+          "impact": 12.0,
           "weight": 1.0
         },
         {
-          "rule": "Event streaming efficiency (<50ms)",
-          "impact": 10.0,
+          "rule": "IoT platform efficiency (<$2500)",
+          "impact": 7.0,
           "weight": 1.0
         },
         {
-          "rule": "Caching performance boost (<60ms)",
-          "impact": 8.0,
+          "rule": "Backup redundancy reward (<$4250)",
+          "impact": 7.0,
           "weight": 1.0
         },
         {
@@ -687,8 +672,23 @@
           "weight": 1.0
         },
         {
+          "rule": "Event streaming efficiency (<50ms)",
+          "impact": 10.0,
+          "weight": 1.0
+        },
+        {
+          "rule": "Excellent performance (<80ms)",
+          "impact": 15.0,
+          "weight": 1.0
+        },
+        {
           "rule": "CDN latency reduction (<70ms)",
           "impact": 6.0,
+          "weight": 1.0
+        },
+        {
+          "rule": "Caching performance boost (<60ms)",
+          "impact": 8.0,
           "weight": 1.0
         },
         {
@@ -712,26 +712,26 @@
     },
     {
       "configuration": {
+        "message_queue": "Azure Service Bus",
         "monitoring": "Azure Monitor",
+        "encryption": "Azure Key Vault",
         "api_gateway": "Azure API Management",
-        "backup": "Azure Backup",
+        "cache": "Azure Cache",
         "nosql_database": "Azure Cosmos DB",
+        "application_server": "Azure VM",
+        "database": "Azure SQL",
         "storage": "Azure Storage",
         "event_streaming": "Azure Event Hubs",
-        "encryption": "Azure Key Vault",
-        "application_server": "Azure VM",
-        "load_balancer": "Azure Load Balancer",
-        "identity_management": "Azure AD",
-        "analytics": "Azure Synapse",
-        "message_queue": "Azure Service Bus",
+        "backup": "Azure Backup",
         "cdn": "Azure CDN",
-        "cache": "Azure Cache",
-        "database": "Azure SQL",
-        "containers": "Azure AKS",
+        "load_balancer": "Azure Load Balancer",
+        "analytics": "Azure Synapse",
+        "identity_management": "Azure AD",
         "iot_platform": "Azure IoT Hub",
+        "containers": "Azure AKS",
         "serverless_compute": "Azure Functions"
       },
-      "cost": 866.6,
+      "cost": 921.6,
       "latency": 11.055555555555555,
       "providers": 1,
       "providerDistribution": {
@@ -741,28 +741,13 @@
       "raw_score": 223.0,
       "evaluationLog": [
         {
-          "rule": "Encryption compliance bonus",
-          "impact": 9.0,
-          "weight": 1.0
-        },
-        {
           "rule": "Single provider consistency",
           "impact": 10.0,
           "weight": 1.0
         },
         {
-          "rule": "Low cost reward (<$2000)",
-          "impact": 12.0,
-          "weight": 1.0
-        },
-        {
-          "rule": "IoT platform efficiency (<$2500)",
-          "impact": 7.0,
-          "weight": 1.0
-        },
-        {
-          "rule": "Backup redundancy reward (<$4250)",
-          "impact": 7.0,
+          "rule": "Encryption compliance bonus",
+          "impact": 9.0,
           "weight": 1.0
         },
         {
@@ -781,18 +766,18 @@
           "weight": 1.0
         },
         {
-          "rule": "Excellent performance (<80ms)",
-          "impact": 15.0,
+          "rule": "Low cost reward (<$2000)",
+          "impact": 12.0,
           "weight": 1.0
         },
         {
-          "rule": "Event streaming efficiency (<50ms)",
-          "impact": 10.0,
+          "rule": "IoT platform efficiency (<$2500)",
+          "impact": 7.0,
           "weight": 1.0
         },
         {
-          "rule": "Caching performance boost (<60ms)",
-          "impact": 8.0,
+          "rule": "Backup redundancy reward (<$4250)",
+          "impact": 7.0,
           "weight": 1.0
         },
         {
@@ -801,8 +786,23 @@
           "weight": 1.0
         },
         {
+          "rule": "Event streaming efficiency (<50ms)",
+          "impact": 10.0,
+          "weight": 1.0
+        },
+        {
+          "rule": "Excellent performance (<80ms)",
+          "impact": 15.0,
+          "weight": 1.0
+        },
+        {
           "rule": "CDN latency reduction (<70ms)",
           "impact": 6.0,
+          "weight": 1.0
+        },
+        {
+          "rule": "Caching performance boost (<60ms)",
+          "impact": 8.0,
           "weight": 1.0
         },
         {

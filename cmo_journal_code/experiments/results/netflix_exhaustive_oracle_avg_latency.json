@@ -9,26 +9,26 @@
   "search_space": 1594323,
   "enumerated": 1594323,
   "feasible_count": 1240029,
-  "elapsed_s": 42.8,
-  "pareto_size": 8,
+  "elapsed_s": 42.1,
+  "pareto_size": 7,
   "min_cost": {
-    "cost": 604.5,
-    "latency": 20.77,
-    "providers": 3,
+    "cost": 630.5,
+    "latency": 15.62,
+    "providers": 2,
     "configuration": {
       "api_gateway": "GCP API Gateway",
       "identity_management": "AWS IAM",
       "analytics": "GCP BigQuery",
       "database": "AWS RDS",
       "application_server": "AWS EC2",
-      "storage": "Azure Storage",
+      "storage": "GCP Cloud Storage",
       "cache": "GCP Memorystore",
       "event_streaming": "AWS Kinesis",
       "cdn": "GCP Cloud CDN",
       "load_balancer": "AWS ALB",
       "monitoring": "AWS CloudWatch",
       "containers": "AWS EKS",
-      "nosql_database": "Azure Cosmos DB"
+      "nosql_database": "AWS DynamoDB"
     }
   },
   "min_latency": {
@@ -53,68 +53,68 @@
   },
   "pareto_frontier": [
     {
-      "cost": 604.5,
-      "latency": 20.77,
-      "providers": 3,
+      "cost": 630.5,
+      "latency": 15.62,
+      "providers": 2,
       "configuration": {
         "api_gateway": "GCP API Gateway",
         "identity_management": "AWS IAM",
         "analytics": "GCP BigQuery",
         "database": "AWS RDS",
         "application_server": "AWS EC2",
-        "storage": "Azure Storage",
+        "storage": "GCP Cloud Storage",
         "cache": "GCP Memorystore",
         "event_streaming": "AWS Kinesis",
         "cdn": "GCP Cloud CDN",
         "load_balancer": "AWS ALB",
         "monitoring": "AWS CloudWatch",
         "containers": "AWS EKS",
-        "nosql_database": "Azure Cosmos DB"
+        "nosql_database": "AWS DynamoDB"
       }
     },
     {
-      "cost": 608.5,
-      "latency": 20.38,
-      "providers": 3,
+      "cost": 631.5,
+      "latency": 15.54,
+      "providers": 2,
       "configuration": {
         "api_gateway": "GCP API Gateway",
         "identity_management": "AWS IAM",
         "analytics": "GCP BigQuery",
         "database": "AWS RDS",
         "application_server": "AWS EC2",
-        "storage": "Azure Storage",
+        "storage": "AWS S3",
         "cache": "GCP Memorystore",
-        "event_streaming": "Azure Event Hubs",
+        "event_streaming": "AWS Kinesis",
         "cdn": "GCP Cloud CDN",
         "load_balancer": "AWS ALB",
         "monitoring": "AWS CloudWatch",
         "containers": "AWS EKS",
-        "nosql_database": "Azure Cosmos DB"
+        "nosql_database": "AWS DynamoDB"
       }
     },
     {
-      "cost": 613.5,
-      "latency": 20.31,
-      "providers": 3,
+      "cost": 636.5,
+      "latency": 15.46,
+      "providers": 2,
       "configuration": {
         "api_gateway": "AWS API Gateway",
         "identity_management": "AWS IAM",
         "analytics": "GCP BigQuery",
         "database": "AWS RDS",
         "application_server": "AWS EC2",
-        "storage": "Azure Storage",
+        "storage": "AWS S3",
         "cache": "GCP Memorystore",
-        "event_streaming": "Azure Event Hubs",
+        "event_streaming": "AWS Kinesis",
         "cdn": "GCP Cloud CDN",
         "load_balancer": "AWS ALB",
         "monitoring": "AWS CloudWatch",
         "containers": "AWS EKS",
-        "nosql_database": "Azure Cosmos DB"
+        "nosql_database": "AWS DynamoDB"
       }
     },
     {
-      "cost": 629.73,
-      "latency": 14.69,
+      "cost": 656.5,
+      "latency": 15.38,
       "providers": 2,
       "configuration": {
         "api_gateway": "AWS API Gateway",
@@ -122,39 +122,19 @@
         "analytics": "AWS QuickSight",
         "database": "AWS RDS",
         "application_server": "AWS EC2",
-        "storage": "Azure Storage",
-        "cache": "Azure Cache",
+        "storage": "AWS S3",
+        "cache": "GCP Memorystore",
         "event_streaming": "AWS Kinesis",
-        "cdn": "AWS CloudFront",
+        "cdn": "GCP Cloud CDN",
         "load_balancer": "AWS ALB",
         "monitoring": "AWS CloudWatch",
         "containers": "AWS EKS",
-        "nosql_database": "Azure Cosmos DB"
+        "nosql_database": "AWS DynamoDB"
       }
     },
     {
-      "cost": 633.73,
-      "latency": 14.31,
-      "providers": 2,
-      "configuration": {
-        "api_gateway": "AWS API Gateway",
-        "identity_management": "AWS IAM",
-        "analytics": "AWS QuickSight",
-        "database": "AWS RDS",
-        "application_server": "AWS EC2",
-        "storage": "Azure Storage",
-        "cache": "Azure Cache",
-        "event_streaming": "Azure Event Hubs",
-        "cdn": "AWS CloudFront",
-        "load_balancer": "AWS ALB",
-        "monitoring": "AWS CloudWatch",
-        "containers": "AWS EKS",
-        "nosql_database": "Azure Cosmos DB"
-      }
-    },
-    {
-      "cost": 656.73,
-      "latency": 14.15,
+      "cost": 677.73,
+      "latency": 14.46,
       "providers": 2,
       "configuration": {
         "api_gateway": "AWS API Gateway",
@@ -164,16 +144,16 @@
         "application_server": "AWS EC2",
         "storage": "AWS S3",
         "cache": "Azure Cache",
-        "event_streaming": "Azure Event Hubs",
+        "event_streaming": "AWS Kinesis",
         "cdn": "AWS CloudFront",
         "load_balancer": "AWS ALB",
         "monitoring": "AWS CloudWatch",
         "containers": "AWS EKS",
-        "nosql_database": "Azure Cosmos DB"
+        "nosql_database": "AWS DynamoDB"
       }
     },
     {
-      "cost": 681.3,
+      "cost": 681.73,
       "latency": 14.08,
       "providers": 2,
       "configuration": {
@@ -183,13 +163,13 @@
         "database": "AWS RDS",
         "application_server": "AWS EC2",
         "storage": "AWS S3",
-        "cache": "AWS ElastiCache",
+        "cache": "Azure Cache",
         "event_streaming": "Azure Event Hubs",
         "cdn": "AWS CloudFront",
         "load_balancer": "AWS ALB",
         "monitoring": "AWS CloudWatch",
         "containers": "AWS EKS",
-        "nosql_database": "Azure Cosmos DB"
+        "nosql_database": "AWS DynamoDB"
       }
     },
     {

@@ -208,7 +208,7 @@ def baseline_greedy_cost(constraints: Constraints) -> BaselineResult:
         from backend.services.pricing import get_cost_for_service
         cheapest = min(
             available,
-            key=lambda service: get_cost_for_service(service) or float('inf')
+            key=lambda service: (lambda c: float('inf') if c is None else c)(get_cost_for_service(service))
         )
         config[component] = cheapest
     
@@ -258,7 +258,7 @@ def baseline_greedy_latency(constraints: Constraints) -> BaselineResult:
         from backend.services.pricing import get_latency_for_service
         fastest = min(
             available,
-            key=lambda service: get_latency_for_service(service) or float('inf')
+            key=lambda service: (lambda c: float('inf') if c is None else c)(get_latency_for_service(service))
         )
         config[component] = fastest
     

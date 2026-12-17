@@ -74,14 +74,15 @@ advantage instead lies in properties a single scalar score cannot capture: a
 deterministic, feasibility-guaranteed recommendation with a fully auditable
 decision trail; only the decision trail is unique to \cmo, since a
 deterministic greedy-cost baseline is also reproducible and feasible. An exhaustive
-enumeration of the Netflix search space (1\,594\,323 configurations) quantifies
-what the heuristic search gives up: it is not exact: it recovers one of
-eight true Pareto-optimal points on Netflix, and on the eighteen-component
-scenario its top-ranked solution is 6.6\% above the exact minimum cost. A real-world Netflix
+enumeration of the Netflix search space (1\,594\,323 configurations) and an
+exact dynamic-programming frontier for the eighteen-component scenario quantify
+what the heuristic search gives up: it is not exact, and on the
+eighteen-component scenario its top-ranked solution is 2.8\% above the exact
+minimum cost. A real-world Netflix
 streaming-architecture case study, built from public documentation and live
-multi-cloud pricing, confirms this trade-off and shows \cmo consistently
-satisfying provider-diversity constraints that the genetic-algorithm
-baseline only meets intermittently. Overall, results indicate that a
+multi-cloud pricing, shows that the heuristic frontier can nevertheless
+coincide with the exact one when the space is small: its two points are
+both Pareto-optimal and its minimum-cost point equals the exact optimum. Overall, results indicate that a
 constraint-centric hybrid pipeline trades a small, data-dependent gap in raw
 optimisation quality for substantially improved transparency and an auditable decision trail,
 with determinism and feasibility of returned solutions, making it particularly suitable for regulated
@@ -439,9 +440,10 @@ feasible set or Pareto frontier is not}: there may exist feasible or
 non-dominated configurations that the engine does not enumerate.
 Section~\ref{sec:netflix_exact} quantifies this loss on the 13-component
 Netflix scenario, which is small enough to be enumerated exhaustively
-($3^{13}=1\,594\,323$ configurations): there, \cmothree's heuristic frontier
-recovers one of the eight true Pareto-optimal points, and on the eighteen-component
-scenario (Table~\ref{tab:exact18}) the top-ranked solution is 6.6\% above the exact
+($3^{13}=1\,594\,323$ configurations): there, \cmothree's two-point frontier lies on the exact seven-point
+frontier, including the exact minimum-cost point, but nothing in the method
+guarantees this; on the eighteen-component scenario
+(Table~\ref{tab:exact18}) the top-ranked solution is 2.8\% above the exact
 minimum cost.
 
 \subsection{Expert Rule System}
@@ -578,30 +580,31 @@ pricing snapshot 17~Dec~2026)}
 \toprule
 Weight Profile          & Top Method    & Score \\
 \midrule
-Balanced (default)      & Greedy-Latency & 0.7523 \\
-Cost-focused            & GA            & 0.7918 \\
-Performance-critical    & Greedy-Latency & 0.7236 \\
-Security-first          & Greedy-Latency & 0.6621 \\
-Vendor-risk-averse      & GA            & 0.8362 \\
+Balanced (default)      & Greedy-Latency & 0.7761 \\
+Cost-focused            & \cmofour (= Greedy-Cost) & 0.7929 \\
+Performance-critical    & Greedy-Latency & 0.7395 \\
+Security-first          & Greedy-Latency & 0.6704 \\
+Vendor-risk-averse      & GA            & 0.8385 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\cmofour does not top the ranking under any of the five profiles tested. In
-four of the five it is tied with Greedy-Cost, because the two methods return
-byte-for-byte identical solutions under this pricing snapshot; in the
-vendor-risk-averse profile it finishes tied for second with Greedy-Cost
-(0.8212), behind GA (0.8362). Inspecting the six raw per-criterion scores
-explains why: on this eighteen-component architecture, all six methods'
+\cmofour tops the ranking under only one of the five profiles tested, the
+cost-focused one (0.7929), where it is tied with Greedy-Cost because the two
+methods return byte-for-byte identical solutions under this pricing snapshot. Under the
+other four profiles it ranks third or fourth, tied with Greedy-Cost; in the
+vendor-risk-averse profile it scores 0.8369, behind GA (0.8385) and Weighted Sum
+(0.8374). Inspecting the six raw per-criterion scores
+explains why the differences are small: on this eighteen-component architecture, all six methods'
 returned solutions attain identical reliability (1.00), security (1.00), and
 scalability (0.658) scores, because every feasible solution in this
 constraint set already satisfies these three criteria at their ceiling value.
 The MCDA score therefore has effective discriminating power on only three of
 its six dimensions here (cost, latency, and vendor lock-in risk). Under this
 snapshot, GA's representative solution also uses 3 providers (vendor risk
-0.333), identical to \cmofour's, so vendor-risk-averse weighting no longer
-separates them the way it did under an earlier snapshot used in this
-revision; GA's edge is now driven entirely by its lower cost and latency.
+0.333), identical to \cmofour's, so vendor-risk-averse weighting does not
+separate them; GA's small edge in these two profiles (0.003 in the
+balanced profile, 0.002 in the vendor-risk-averse one) comes from its slightly lower latency.
 We report this as an honest limitation of scalar MCDA comparison rather than
 obscuring it: it further supports the position taken in
 Section~\ref{sec:multirun} and Section~\ref{sec:discussion} that \cmo's
@@ -802,8 +805,9 @@ consider tighter latency limits in the \cmothree mode. The maximum number of
 cloud providers is set to three, allowing up to full multi-cloud usage but
 enabling experiments that restrict the provider count when necessary. All
 algorithms operate on identical live pricing data fetched from AWS and GCP
-provider APIs (17~December~2026); Azure static fallbacks are used where the
-API is unavailable or returns an implausible value (Section~\ref{sec:threats}). This ensures a fair, apples-to-apples comparison with no algorithm
+provider APIs (17~December~2026); static baseline prices are used where the
+API returns an implausible value or no price at all, which affected Azure Storage,
+Azure Cosmos DB and Azure AD in this snapshot (Section~\ref{sec:threats}). This ensures a fair, apples-to-apples comparison with no algorithm
 receiving an informational advantage.
 
 The five baselines are: \textbf{Random Selection}, which uniformly samples one
@@ -841,12 +845,13 @@ conflating the two would overstate what determines \cmofour's own
 recommendation. We emphasise at the outset that \cmofour is not being
 positioned as a
 stronger single-objective optimiser: Greedy-Cost and Greedy-Latency are, by
-construction, optimal on their own single metric, and GA reaches a lower
-cost--latency point than \cmofour's top-ranked recommendation
-(Table~\ref{tab:multirun}). When every method's output is re-scored on the same
+construction, optimal on their own single metric, and GA, in 4 of its 30 runs, reaches a cost--latency point that dominates
+\cmofour's top-ranked recommendation
+(Table~\ref{tab:multirun} and the exact frontier below). When every method's output is re-scored on the same
 six-dimensional MCDA objective (Table~\ref{tab:mcda-baselines}), \cmofour is
-likewise not always the top scorer: with the pricing snapshot used in this
-evaluation, GA attains a higher aggregate MCDA score than \cmofour. \cmo's
+likewise not the top scorer: with the pricing snapshot used in this
+evaluation, Greedy-Latency attains the highest aggregate MCDA score and GA a
+marginally higher one than \cmofour. \cmo's
 advantage is therefore not a claim of superior optimisation quality; it is
 that \cmofour (i)~guarantees that the returned solution is feasible with
 respect to all hard constraints, (ii)~is fully deterministic given the
@@ -872,11 +877,11 @@ constraint set, \cmofour always selects the same top-ranked configuration
 paragraph) regardless of the random seed, because the CSP engine's heuristic
 strategy is deterministic for the given inputs and the expert-rule scoring
 function is a deterministic map over the feasible set. Runtime is likewise
-low and consistent, 122.35\,ms on average ($\pm$11.27\,ms, range
-96.44--141.98\,ms); no run in this batch encountered an anomalous delay. The
+low and consistent, 119.41\,ms on average ($\pm$12.49\,ms, range
+88.62--156.98\,ms). The
 size of the non-dominated Pareto frontier returned alongside the top-ranked
 solution is not constant under the current pricing snapshot: it averages 4.47
-solutions ($\pm$0.73, range 3--6) across the thirty seeds, because closer
+solutions ($\pm$0.63, range 4--6) across the thirty seeds, because closer
 clustering of live prices among candidate services changes how many
 configurations tie or narrowly dominate one another. The top-ranked
 recommendation itself remains deterministic even though the size of the
@@ -889,21 +894,23 @@ components plus a term that depends only on the \emph{set} of providers used
 Pareto frontier can therefore be computed by dynamic programming over the
 components with Pareto pruning within each provider set, without enumerating
 the $2.58\times10^{8}$ configurations (\texttt{experiments/exact\_pareto\_dp.py}). We validated
-the procedure on the 13-component Netflix scenario, where it reproduces the eight
+the procedure on the 13-component Netflix scenario, where it reproduces the
 points of the brute-force enumeration (Section~\ref{sec:netflix_exact}) exactly,
 and every candidate it produces is re-evaluated with the production cost and
 latency functions; all frontier points also satisfy the dependency rules, so the
-frontier is exact for the constrained problem. The exact frontier has 17~points
-(Table~\ref{tab:exact18}) and a minimum cost of \$714.10. Against it, the
+frontier is exact for the constrained problem. The exact frontier has 10~points
+(Table~\ref{tab:exact18}) and a minimum cost of \$740.10. Against it, the
 top-ranked \cmofour solution (\$761.10, 20.50\,ms, identical to Greedy-Cost) costs
-6.6\% more than the exact minimum and is dominated by several frontier points.
+2.8\% more than the exact minimum and is dominated by several frontier points.
 Of the four points in \cmofour's representative-run frontier, two lie on the exact
-frontier (\$826.30/14.00\,ms and \$866.60/11.06\,ms) and two do not. GA ends on the
-exact frontier in 28 of 30 runs (23 at \$719.10, five at \$753.73) and on a dominated
-point (\$775.17, 16.50\,ms) in the other two; none reaches \$714.10. Weighted Sum
-(\$724.10) and Greedy-Latency (\$826.30) also return frontier points.
-Our pipeline thus offers feasibility and an auditable trail, not optimality:
-the cost advantage that the exact analysis exposes lies with GA and Weighted Sum.
+frontier (\$826.30/14.00\,ms and \$921.60/11.06\,ms) and two do not. GA ends on the
+exact frontier in 4 of 30 runs (\$741.10, 15.67\,ms), on a dominated
+point (\$767.10, 20.11\,ms) in 25 runs and on another (\$827.17, 16.44\,ms) in one;
+none reaches \$740.10. Weighted Sum (\$772.10) and Greedy-Cost (\$761.10) return
+dominated points, and Greedy-Latency (\$826.30) a frontier point.
+Our pipeline thus offers feasibility and an auditable trail, not optimality: its
+deterministic recommendation is 2.8\% above the exact minimum cost, while the best
+runs of GA come within 0.14\% of it.
 
 \begin{table}[t]
 \centering
@@ -916,23 +923,16 @@ method returned the point.}
 \toprule
 Cost (\$/mo) & Lat.\ (ms) & Prov. & Returned by \\
 \midrule
-714.10 & 20.61 & 3 & -- \\
-715.10 & 20.56 & 3 & -- \\
-718.10 & 20.33 & 3 & -- \\
-719.10 & 20.28 & 3 & GA (23/30 runs) \\
-724.10 & 20.22 & 3 & Weighted Sum \\
 740.10 & 15.72 & 2 & -- \\
-741.10 & 15.67 & 2 & -- \\
+741.10 & 15.67 & 2 & GA (4/30 runs) \\
 746.10 & 15.61 & 2 & -- \\
-748.73 & 14.56 & 2 & -- \\
-749.73 & 14.50 & 2 & -- \\
-752.73 & 14.28 & 2 & -- \\
-753.73 & 14.22 & 2 & GA (5/30 runs) \\
-775.73 & 14.17 & 2 & -- \\
-776.73 & 14.11 & 2 & -- \\
-801.30 & 14.06 & 2 & -- \\
+766.10 & 15.56 & 2 & -- \\
+796.73 & 14.39 & 2 & -- \\
+797.73 & 14.33 & 2 & -- \\
+800.73 & 14.11 & 2 & -- \\
+801.73 & 14.06 & 2 & -- \\
 826.30 & 14.00 & 2 & Greedy-Latency; \cmofour frontier \\
-866.60 & 11.06 & 1 & \cmofour frontier \\
+921.60 & 11.06 & 1 & \cmofour frontier \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -947,36 +947,36 @@ Cost (\$/mo) & Lat.\ (ms) & Prov. & Returned by \\
 \toprule
 Algorithm    & Cost (\$/mo)          & Lat.\ (ms)        & Time (ms)              & Succ. \\
 \midrule
-\cmofour     & $761.10 \pm 0.00$     & $20.50 \pm 0.00$  & $122.35 \pm 11.27$     & 30/30 \\
-GA           & $728.61 \pm 18.17$    & $19.02 \pm 2.38$  & $1349.24 \pm 15.74$    & 30/30 \\
-Greedy-Cost  & $761.10 \pm 0.00$     & $20.50 \pm 0.00$  & $0.05 \pm 0.00$        & 30/30 \\
-Greedy-Lat.  & $826.30 \pm 0.00$     & $14.00 \pm 0.00$  & $0.05 \pm 0.00$        & 30/30 \\
-Random       & $972.81 \pm 79.97$    & $20.96 \pm 0.31$  & $0.04 \pm 0.00$        & 30/30 \\
-Wt.\ Sum     & $724.10 \pm 0.00$     & $20.22 \pm 0.00$  & $0.17 \pm 0.00$        & 30/30 \\
+\cmofour     & $761.10 \pm 0.00$     & $20.50 \pm 0.00$  & $119.41 \pm 12.49$     & 30/30 \\
+GA           & $765.64 \pm 14.68$    & $19.40 \pm 1.63$  & $1514.39 \pm 16.27$    & 30/30 \\
+Greedy-Cost  & $761.10 \pm 0.00$     & $20.50 \pm 0.00$  & $0.06 \pm 0.00$        & 30/30 \\
+Greedy-Lat.  & $826.30 \pm 0.00$     & $14.00 \pm 0.00$  & $0.06 \pm 0.00$        & 30/30 \\
+Random       & $960.56 \pm 79.78$    & $20.86 \pm 0.32$  & $0.05 \pm 0.00$        & 30/30 \\
+Wt.\ Sum     & $772.10 \pm 0.00$     & $20.06 \pm 0.00$  & $0.18 \pm 0.02$        & 30/30 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The Genetic Algorithm baseline finds a mean cost of \$728.61 across its
-thirty runs ($\pm$\$18.17) and a mean latency of 19.02\,ms ($\pm$2.38\,ms),
-both lower than \cmofour's top-ranked point under this pricing snapshot. Its
-average runtime is 1\,349\,ms ($\pm$16\,ms), roughly $11\times$ slower than
+The Genetic Algorithm baseline finds a mean cost of \$765.64 across its
+thirty runs ($\pm$\$14.68), slightly above \cmofour's \$761.10, and a mean
+latency of 19.40\,ms ($\pm$1.63\,ms), lower than \cmofour's 20.50\,ms. Its
+best runs (\$741.10, 15.67\,ms) dominate \cmofour's recommendation. Its
+average runtime is 1\,514\,ms ($\pm$16\,ms), roughly $13\times$ slower than
 \cmofour. The greedy and deterministic baselines run in negligible time;
 under this snapshot Greedy-Cost's returned solution is identical to
 \cmofour's on both cost and latency (\$761.10, 20.50\,ms), while
 Greedy-Latency sacrifices cost for latency (\$826.30, 14.00\,ms), and all of
 them return single configurations without an explicit Pareto frontier. The
-Weighted Sum method likewise produces a single outcome with cost \$724.10 and
-latency 20.22\,ms at 0.17\,ms mean runtime.
+Weighted Sum method likewise produces a single outcome with cost \$772.10 and
+latency 20.06\,ms at 0.18\,ms mean runtime.
 
 To make variability concrete, Table~\ref{tab:perseed} presents per-seed outcomes
 for \cmofour and GA on three representative seeds. \cmofour is perfectly
 deterministic with respect to cost and latency in this experiment; runtime and
 the size of the returned Pareto frontier vary modestly across seeds (see
 above), while GA exhibits three distinct cost--latency points across the
-thirty seeds (Table~\ref{tab:multirun}'s range column), with occasional
-excursions to a higher-cost, lower-latency configuration, and consistently
-longer runtimes.
+thirty seeds: (\$767.10, 20.11\,ms) in 25 runs, (\$741.10, 15.67\,ms) in 4 runs
+and (\$827.17, 16.44\,ms) in one run, with consistently longer runtimes.
 
 \begin{table}[t]
 \centering
@@ -986,12 +986,12 @@ longer runtimes.
 \toprule
 Algorithm & Seed & Cost (\$) & Lat.\ (ms) & Time (ms) & Pareto \\
 \midrule
-\cmofour  & 0    & 761.10 & 20.50 & 124.8  & 4 \\
-\cmofour  & 3    & 761.10 & 20.50 & 129.4  & 4 \\
-\cmofour  & 20   & 761.10 & 20.50 & 110.6  & 4 \\
-GA        & 0    & 719.10 & 20.28 & 1345.4 & 0 \\
-GA        & 3    & 753.73 & 14.22 & 1396.5 & 0 \\
-GA        & 20   & 775.17 & 16.50 & 1326.7 & 0 \\
+\cmofour  & 0    & 761.10 & 20.50 & 157.0  & 4 \\
+\cmofour  & 3    & 761.10 & 20.50 & 128.0  & 5 \\
+\cmofour  & 20   & 761.10 & 20.50 & 130.4  & 4 \\
+GA        & 0    & 767.10 & 20.11 & 1529.1 & 0 \\
+GA        & 3    & 741.10 & 15.67 & 1510.0 & 0 \\
+GA        & 20   & 741.10 & 15.67 & 1489.2 & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1021,35 +1021,33 @@ Cohen's $d$ effect sizes computed over all $n = 30$ paired observations.
 \toprule
 Baseline & Metric  & $t$-stat & $p$-value & Sig. & $d$ & Lower \\
 \midrule
-GA       & Cost    & $+9.80$   & $<0.001$  & *** & $+2.53$     & GA     \\
-GA       & Latency & $+3.41$   & $0.002$   & **  & $+0.88$     & GA     \\
-Random   & Cost    & $-14.50$  & $<0.001$  & *** & $-3.74$     & CMOv4  \\
-Random   & Latency & $-8.08$   & $<0.001$  & *** & $-2.09$     & CMOv4  \\
+GA       & Cost    & $-1.69$   & $0.101$   & n.s. & $-0.44$    & CMOv4  \\
+GA       & Latency & $+3.71$   & $<0.001$  & *** & $+0.96$     & GA     \\
+Random   & Cost    & $-13.69$  & $<0.001$  & *** & $-3.54$     & CMOv4  \\
+Random   & Latency & $-6.19$   & $<0.001$  & *** & $-1.60$     & CMOv4  \\
 \bottomrule
-\multicolumn{7}{l}{\footnotesize{*** $p<0.001$, ** $p<0.01$, * $p<0.05$. $d$ is Cohen's $d$; positive}}\\
+\multicolumn{7}{l}{\footnotesize{*** $p<0.001$, n.s.\ not significant. $d$ is Cohen's $d$; positive}}\\
 \multicolumn{7}{l}{\footnotesize{$d$ means the baseline achieves the lower (better) value, negative}}\\
 \multicolumn{7}{l}{\footnotesize{means CMOv4 does. ``Lower'' names the method with the lower (better)}}\\
-\multicolumn{7}{l}{\footnotesize{value on that metric; effect sizes are large ($|d|\geq0.8$) for Cost and}}\\
-\multicolumn{7}{l}{\footnotesize{medium ($|d|\approx0.5$--$0.8$) for Latency in all four rows.}}\\
+\multicolumn{7}{l}{\footnotesize{value on that metric; effect sizes are large ($|d|\geq0.8$) in all rows}}\\
+\multicolumn{7}{l}{\footnotesize{except GA cost, which is small ($|d|\approx0.44$).}}\\
 \end{tabular}
 \end{table}
 
 \textbf{CMOv4 vs.\ Random.}
 \cmofour produces statistically significantly lower cost than random
-selection ($p<0.001$, $d=-3.74$, large effect), confirming that the CSP
+selection ($p<0.001$, $d=-3.54$, large effect), confirming that the CSP
 feasibility engine and expert scoring add substantial value over uninformed
 search on this dimension. \cmofour's latency is also significantly lower
-than Random's under this pricing snapshot (20.50\,ms vs.\ 20.96\,ms,
-$p<0.001$, $d=-2.09$); both effects favour \cmofour here, unlike the
-previous pricing snapshot used in this revision's earlier draft, where the
-two methods were effectively tied on latency -- itself a concrete
-illustration of the pricing-snapshot sensitivity we discuss in
-Section~\ref{sec:threats}.
+than Random's under this pricing snapshot (20.50\,ms vs.\ 20.86\,ms,
+$p<0.001$, $d=-1.60$); both effects favour \cmofour here.
 
 \textbf{CMOv4 vs.\ GA.}
-The GA finds lower-cost (\$728.61 vs.\ \$761.10) and lower-latency
-(19.02\,ms vs.\ 20.50\,ms) solutions than \cmofour's top-ranked result under
-this pricing snapshot, and both differences are statistically significant.
+The GA's mean cost is slightly higher than \cmofour's (\$765.64 vs.\
+\$761.10; the difference is not statistically significant, $p=0.101$, $d=-0.44$),
+whereas its mean latency is significantly lower (19.40\,ms vs.\ 20.50\,ms,
+$p<0.001$, $d=+0.96$). In 4 of 30 runs GA returns a point (\$741.10, 15.67\,ms)
+that dominates \cmofour's recommendation on both objectives.
 This reflects a deliberate methodological difference, not an optimisation
 failure: the GA minimises a scalar fitness function
 $\mathrm{normalised\_cost} + \mathrm{normalised\_latency}$ (equal weights, two
@@ -1060,13 +1058,13 @@ scalability alongside cost and latency (MCDA weights: cost 30\%, latency
 verified this trade-off directly rather than assuming it: re-scoring every
 method's actual returned solution on the same six-dimensional objective
 (Table~\ref{tab:mcda-baselines}) shows that, under the current pricing
-snapshot, GA's cheaper solution attains a \emph{higher} aggregate MCDA score
-(72.25/100) than \cmofour's (69.23/100, tied with Greedy-Cost), and that
-Greedy-Latency, not GA, is the single highest-scoring method under the
-default weights (75.23/100) because its 2-provider solution's latency
-advantage outweighs its cost penalty here. We report this honestly rather
+snapshot, GA's representative solution attains a marginally \emph{higher}
+aggregate MCDA score (72.70/100) than \cmofour's (72.38/100, tied with
+Greedy-Cost), and that Greedy-Latency, not GA, is the single highest-scoring
+method under the default weights (77.61/100) because its 2-provider
+solution's latency advantage outweighs its cost penalty here. We report this honestly rather
 than selectively: \cmo's case does not rest on winning this scalarisation on
-every pricing snapshot -- indeed, which method tops it changes with the
+every pricing snapshot -- which method tops it can change with the
 snapshot, as Section~\ref{sec:mcdasensitivity} and
 Section~\ref{sec:threats} discuss -- but on the decision trail discussed in
 Section~\ref{sec:multirun}, which no baseline provides regardless of how
@@ -1078,8 +1076,8 @@ computed with the same weights and the same min--max normalisation pool
 (Section~\ref{sec:mcda}). To keep this table's inputs traceable, each
 stochastic baseline (GA, Random) is represented here by a single fixed-seed
 run (seed~0) rather than the 30-run mean used in Table~\ref{tab:multirun}; GA's
-seed-0 outcome (\$719.10, 20.28\,ms) falls within, but is not identical to,
-the seed-averaged statistics reported earlier. We note this explicitly to
+seed-0 outcome (\$767.10, 20.11\,ms, the modal GA outcome with 25 of 30 seeds) falls
+within, but is not identical to, the seed-averaged statistics reported earlier. We note this explicitly to
 avoid implying a false precision: the ranking below reflects one representative
 run per method, not an average over the full 30-seed distribution.
 
@@ -1092,12 +1090,12 @@ single representative run per method; pricing snapshot 17~Dec~2026)}
 \toprule
 Method        & MCDA (/100) & Cost (\$) & Lat.\ (ms) & Providers \\
 \midrule
-Greedy-Lat.   & \textbf{75.23} & 826.30  & 14.00 & 2 \\
-GA            & 72.25          & 719.10  & 20.28 & 3 \\
-Wt.\ Sum      & 72.05          & 724.10  & 20.22 & 3 \\
-\cmofour      & 69.23          & 761.10  & 20.50 & 3 \\
-Greedy-Cost   & 69.23          & 761.10  & 20.50 & 3 \\
-Random        & 63.42          & 845.01  & 20.83 & 3 \\
+Greedy-Lat.   & \textbf{77.61} & 826.30  & 14.00 & 2 \\
+GA            & 72.70          & 767.10  & 20.11 & 3 \\
+Wt.\ Sum      & 72.47          & 772.10  & 20.06 & 3 \\
+\cmofour      & 72.38          & 761.10  & 20.50 & 3 \\
+Greedy-Cost   & 72.38          & 761.10  & 20.50 & 3 \\
+Random        & 62.40          & 900.01  & 20.83 & 3 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1106,17 +1104,17 @@ Two observations follow. First, the top-ranked method here is driven almost
 entirely by cost and latency, which together carry half of the total MCDA
 weight: Greedy-Latency's 2-provider solution wins on the strength of its
 latency advantage (14.00\,ms, the lowest of any method) despite a materially
-higher cost than GA, Weighted Sum, or the tied \cmofour/Greedy-Cost pair;
+higher cost than GA, Weighted Sum, or the tied \cmofour/Greedy-Cost pair, and
+the four three-provider methods other than Random lie within 0.4 points of each other;
 \cmofour and Greedy-Cost return byte-for-byte identical solutions under this
 snapshot (both \$761.10, 20.50\,ms, 3 providers), so they necessarily tie on
 every derived score, including MCDA. Second, this ranking is a property of
 the specific pricing snapshot: because GA is stochastic and \cmofour is
 deterministic, re-running this comparison at a different time, with
 different live prices, can and does change which method has the lowest cost
-or latency, and therefore which method tops this table -- indeed, an earlier
-run in this same revision (reported above, before a pricing-pipeline
-correction) had GA on top instead of Greedy-Latency, with \cmofour and
-Greedy-Cost still tied for the same reason: a fragility of scalar
+or latency, and therefore which method tops this table -- indeed, earlier
+runs in this same revision, made before the pricing-data corrections described in
+Section~\ref{sec:threats}, ranked the methods differently: a fragility of scalar
 multi-criteria comparison under live pricing that we discuss further in
 Section~\ref{sec:discussion}. \cmofour's contribution is the guarantee that
 does \emph{not} depend on the pricing snapshot: every returned solution
@@ -1141,12 +1139,15 @@ the experiment records the best cost, best latency, number of evaluations, and
 elapsed time.
 
 Table~\ref{tab:gaconverge} reports the final outcomes of these configurations.
-Under this pricing snapshot all three evaluation budgets converge to the same
-best cost--latency pair, \$719.10 and 20.28\,ms, with GA-5K reaching a plateau
-(improvement below 0.5\% per generation) by generation~20 (1\,000
-evaluations) and essentially no further gain thereafter; runtime scales
-roughly linearly with the evaluation budget, from 1.35\,s (GA-5K) to 2.74\,s
-(GA-10K) to 5.56\,s (GA-20K).
+Each checkpoint of this experiment is an independent GA run with the
+corresponding generation cap, so the recorded best value need not be monotone
+across checkpoints. Under this pricing snapshot, GA-5K and GA-10K end at the
+same cost--latency pair, \$767.10 and 20.11\,ms, with GA-5K reaching a plateau
+(improvement below 0.5\% per generation) by generation~50 (2\,500
+evaluations); GA-20K ends at a different point, \$801.73 and 14.06\,ms, which
+trades higher cost for lower latency rather than improving both. Runtime scales
+roughly linearly with the evaluation budget, from 1.55\,s (GA-5K) to 3.03\,s
+(GA-10K) to 5.97\,s (GA-20K).
 
 \begin{table}[t]
 \centering
@@ -1158,17 +1159,17 @@ roughly linearly with the evaluation budget, from 1.35\,s (GA-5K) to 2.74\,s
 \toprule
 Config          & Gens & Evals & Best Cost (\$) & Best Lat.\ (ms) & Time (s) \\
 \midrule
-GA-5K (baseline) & 100  & 5000  & 719.10         & 20.28           & 1.35     \\
-GA-10K           & 100  & 10000 & 719.10         & 20.28           & 2.74     \\
-GA-20K           & 100  & 20000 & 719.10         & 20.28           & 5.56     \\
+GA-5K (baseline) & 100  & 5000  & 767.10         & 20.11           & 1.55     \\
+GA-10K           & 100  & 10000 & 767.10         & 20.11           & 3.03     \\
+GA-20K           & 100  & 20000 & 801.73         & 14.06           & 5.97     \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-These results show that modest evaluation budgets are sufficient to discover
-the GA's best trade-off region in this problem: under this pricing snapshot,
-additional evaluations purchase no further improvement at all, only added
-runtime. From the perspective of an interactive decision-support system,
+These results show that modest evaluation budgets are sufficient to reach the
+GA's typical trade-off region in this problem: under this pricing snapshot,
+quadrupling the budget does not lower cost, and changes the returned point only
+by moving along the cost--latency trade-off, at several times the runtime. From the perspective of an interactive decision-support system,
 waiting several seconds for a marginal improvement in one objective is often
 less attractive than accepting a slightly suboptimal point discovered in under
 two seconds or delegating the search entirely to a faster but more structured
@@ -1180,7 +1181,7 @@ method.
 To make the optimisation pipeline more concrete, we report one representative
 \cmothree run on the 18-component architecture. The CSP phase considers a
 theoretical search space of 258\,280\,326 possible configurations; under the
-configured budget, latency, and provider constraints, it identifies 39
+configured budget, latency, and provider constraints, it identifies 42
 feasible solutions among the bounded set of candidate configurations that the
 heuristic engine generates and evaluates (it does not enumerate the full
 space). This ratio is therefore a property of that candidate set and not a
@@ -1188,23 +1189,25 @@ measured pruning rate of the whole space; on the smaller Netflix scenario, where
 the whole space can be enumerated, 77.8\% of all configurations turn out to be
 feasible (Section~\ref{sec:netflix_exact}).
 
-All 39 feasible solutions satisfy the hard constraints. In the second phase,
+All 42 feasible solutions satisfy the hard constraints. In the second phase,
 the expert system assigns each a normalised score on a 0--1 scale incorporating
 cost, latency, reliability, security, vendor risk, and scalability; scores in
-this run range from 0.25 to 0.68. The best (highest-scoring) recommendation
+this run range from 0.20 to 0.66. The best (highest-scoring) recommendation
 has a monthly cost of \$826.30 and an average latency of 14.0\,ms using two
 cloud providers. Its configuration covers 18 logical components across
 compute, data, network, security, and operations services, consistent with
 the catalogue described in Section~\ref{sec:model}.
 
-The run completes in 4.67\,ms end-to-end, with 2.15\,ms spent in the CSP
-engine, 2.36\,ms in the expert scoring phase, and 0.16\,ms in Pareto metrics
-and frontier extraction. The Pareto frontier comprises four non-dominated
-solutions, covering 10.3\% of the feasible space with a hypervolume indicator
-of 3831.89. The extreme points range from a minimum-cost solution at \$761.10
-and 20.50\,ms latency to a minimum-latency solution at \$866.60 and 11.06\,ms
-latency, with a balanced solution (closest to the normalised knee of the
-frontier) at \$821.30 and 14.33\,ms. These results are summarised in
+The run completes in 4.15\,ms end-to-end, with 2.34\,ms spent in the CSP
+engine, 1.62\,ms in the expert scoring phase, and 0.19\,ms in Pareto metrics
+and frontier extraction. The Pareto frontier comprises five non-dominated
+solutions, covering 11.9\% of the feasible space with a hypervolume indicator
+of 4035.10. Because the heuristic engine draws random samples, the frontier
+varies slightly between runs (a separate run of the extremes script returned four
+points); the extreme points were identical. They range from a minimum-cost
+solution at \$761.10 and 20.50\,ms latency to a minimum-latency solution at
+\$921.60 and 11.06\,ms latency, with a balanced solution (closest to the
+normalised knee of the frontier) at \$821.30 and 14.33\,ms. These results are summarised in
 Table~\ref{tab:cmov3}.
 
 \begin{table}[t]
@@ -1217,7 +1220,7 @@ Solution     & Cost (\$) & Lat.\ (ms) & Providers \\
 \midrule
 Min-cost     &  761.10   & 20.50      & 3         \\
 Balanced     &  821.30   & 14.33      & 2         \\
-Min-latency  &  866.60   & 11.06      & 1         \\
+Min-latency  &  921.60   & 11.06      & 1         \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1365,7 +1368,7 @@ Section~\ref{sec:netflix_exact}.
 
 \textbf{CMOv3 results (avg\_latency model).}
 Under the live pricing snapshot of 17~December~2026, the CSP engine
-identified 36 feasible solutions among the 50 candidate configurations it
+identified 38 feasible solutions among the 50 candidate configurations it
 evaluates. The Pareto frontier over cost and latency
 comprises two non-dominated solutions, ranging from \$630.50/15.62\,ms (lowest
 cost, which also happens to be the balanced choice under this snapshot) to
@@ -1399,7 +1402,7 @@ revision's history: which provider split \cmothree recommends is itself a
 function of current prices, not a fixed guarantee, and Section~\ref{sec:threats}
 discusses this directly. This solution's six-dimension MCDA score, computed
 with the same weights and normalisation pool used throughout this paper, is
-0.7677 (Section~\ref{sec:netflix_discussion}).
+0.7843 (Section~\ref{sec:netflix_discussion}).
 
 \textbf{Exact baseline by exhaustive enumeration.}
 \label{sec:netflix_exact}
@@ -1412,20 +1415,25 @@ average-latency model, and the same constraints as \cmothree (budget
 \$5\,000, latency $\le$100\,ms, at most three providers, dependency checks); the script
 (\texttt{experiments/netflix\_exhaustive\_oracle.py}) runs in about 43\,s on a
 single core. Of the 1\,594\,323 configurations, 1\,240\,029 (77.8\%) are feasible,
-so the 36 feasible solutions reported above are 36 of the 50 candidates the
+so the 38 feasible solutions reported above are 38 of the 50 candidates the
 heuristic evaluated, not a property of the whole space. The exact cost-minimal
-configuration costs \$604.50 at 20.77\,ms with three providers, whereas
-\cmothree's minimum-cost solution (\$630.50) is 4.30\% more expensive and is
-dominated by an exact frontier point (\$629.73 at 14.69\,ms). The exact
-cost--latency Pareto frontier has eight points
-(Table~\ref{tab:netflix_exact}); \cmothree's two-point frontier contains only one
-of them, the all-AWS minimum-latency point (\$693.30, 10.38\,ms). Of ten GA runs on the same scenario,
-seven end on exact frontier points (\$608.50/20.38\,ms three times and
-\$633.73/14.31\,ms four times) and three on a dominated point
-(\$631.50/15.54\,ms); none reaches the exact minimum cost of \$604.50. The
-heuristic pipeline therefore returns feasible and explainable but not
-optimal or complete results, as stated in Section~\ref{sec:csp}; an
-exact enumeration is the right tool whenever the space is small enough.
+configuration costs \$630.50 at 15.62\,ms with two providers, which is exactly
+\cmothree's minimum-cost solution. The exact
+cost--latency Pareto frontier has seven points
+(Table~\ref{tab:netflix_exact}); \cmothree's two-point frontier contains two of
+them, the minimum-cost point and the all-AWS minimum-latency point (\$693.30,
+10.38\,ms). That the heuristic's frontier is a subset of the exact one is a
+property of this run and not a guarantee: the engine samples candidates at random
+and the same procedure on the 18-component scenario does not reach the exact minimum
+(Section~\ref{sec:multirun}). Of ten GA runs on the same scenario, nine end
+on exact frontier points (\$631.50/15.54\,ms seven times and
+\$681.73/14.08\,ms twice) and one on a dominated point (\$716.57/16.62\,ms); none
+reaches the exact minimum cost of \$630.50, the best run being \$1.00 (0.16\%)
+above it. The
+heuristic pipeline therefore returns feasible and explainable results whose
+optimality and completeness are not guaranteed, as stated in
+Section~\ref{sec:csp}; an exact enumeration is the right tool whenever the space
+is small enough.
 
 \begin{table}[htbp]
 \caption{Exact cost--latency Pareto frontier of the Netflix scenario
@@ -1437,13 +1445,12 @@ The last column marks whether the point is in \cmothree's heuristic frontier.}
 \toprule
 Cost (\$/month) & Latency (ms) & Providers & In \cmothree frontier \\
 \midrule
-604.50 & 20.77 & 3 & no \\
-608.50 & 20.38 & 3 & no \\
-613.50 & 20.31 & 3 & no \\
-629.73 & 14.69 & 2 & no \\
-633.73 & 14.31 & 2 & no \\
-656.73 & 14.15 & 2 & no \\
-681.30 & 14.08 & 2 & no \\
+630.50 & 15.62 & 2 & yes \\
+631.50 & 15.54 & 2 & no \\
+636.50 & 15.46 & 2 & no \\
+656.50 & 15.38 & 2 & no \\
+677.73 & 14.46 & 2 & no \\
+681.73 & 14.08 & 2 & no \\
 693.30 & 10.38 & 1 & yes \\
 \bottomrule
 \end{tabular}
@@ -1472,11 +1479,11 @@ Table~\ref{tab:netflix_cmov4}.
 \toprule
 Metric                          & Value \\
 \midrule
-Cost (\$/month)                 & \$685.54 \\
-Critical-path latency (ms)      & 10.46 \\
-Providers                       & 3 (GCP: 4, AWS: 4, Azure: 5) \\
-Internal composite score$^{*}$  & 87.91 \\
-Total wall-clock runtime        & 41.9\,ms$^{\dagger}$ \\
+Cost (\$/month)                 & \$723.46 \\
+Critical-path latency (ms)      & 10.54 \\
+Providers                       & 3 (Azure: 6, GCP: 5, AWS: 2) \\
+Internal composite score$^{*}$  & 87.50 \\
+Total wall-clock runtime        & 44.4\,ms$^{\dagger}$ \\
 \bottomrule
 \end{tabular}
 \par\smallskip
@@ -1510,23 +1517,23 @@ models.
 Dimension       & CMOv3 (avg\_latency)     & CMOv4 (graph\_latency) \\
 \midrule
 Latency model   & Mean+cross-cloud penalty & Critical-path DAG \\
-Rec.\ latency   & 15.62\,ms                & 10.46\,ms \\
-Rec.\ cost      & \$630.50/mo              & \$685.54/mo \\
+Rec.\ latency   & 15.62\,ms                & 10.54\,ms \\
+Rec.\ cost      & \$630.50/mo              & \$723.46/mo \\
 Provider count  & 2 (GCP+AWS)              & 3 (GCP+AWS+Azure) \\
 Pareto size     & 2                        & n/r$^{*}$ \\
-Runtime         & $\sim$3.2\,ms            & 41.9\,ms \\
+Runtime         & $\sim$3.0\,ms            & 44.4\,ms \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
 $^{*}$Not reported by this run's summary
 instrumentation; see the 18-component \cmofour Pareto statistics in
-Section~\ref{sec:multirun} (average 4.77 points per run) for a directly
+Section~\ref{sec:multirun} (average 4.47 points per run) for a directly
 comparable figure.
 \end{minipage}
 \end{table}
 
-The critical-path latency estimate (10.46\,ms) is lower than the
+The critical-path latency estimate (10.54\,ms) is lower than the
 average-latency estimate (15.62\,ms) because components on parallel
 paths, such as the identity service, CDN, and cache, which are leaf nodes
 called independently, do not accumulate on the critical path. \cmofour's model
@@ -1540,8 +1547,8 @@ select different provider assignments under the same pricing snapshot.
 
 Under this pricing snapshot, \cmofour's top-ranked configuration uses three
 providers (GCP, AWS, Azure) while \cmothree's uses two (GCP, AWS); the
-resulting cost difference between them (\$685.54 vs.\ \$630.50) is
-comparatively modest given the extra provider. \cmofour's critical-path
+resulting cost difference between them (\$723.46 vs.\ \$630.50) is about
+15\% and buys a lower critical-path latency estimate with an extra provider. \cmofour's critical-path
 objective rewards service choices
 that shorten the dependency chain (here, more components placed on GCP and
 Azure), while \cmothree's average-latency objective is comparatively neutral
@@ -1579,12 +1586,12 @@ obtained by the GA runs that also settle on two providers under this
 snapshot (Section~\ref{sec:netflix_discussion}).
 
 \textbf{Pipeline timing.}
-For \cmothree, the full pipeline completed in approximately 3.2\,ms (CSP:
-1.8\,ms, expert rules: 1.2\,ms, Pareto: 0.1\,ms), well within interactive
+For \cmothree, the full pipeline completed in approximately 3.0\,ms (CSP:
+1.7\,ms, expert rules: 1.1\,ms, Pareto: 0.1\,ms), well within interactive
 thresholds. Under the current pre-fetched pricing snapshot, \cmofour's
-end-to-end wall-clock runtime for this run is 41.9\,ms
+end-to-end wall-clock runtime for this run is 44.4\,ms
 (Table~\ref{tab:netflix_cmov4}), consistent with the 18-component \cmofour
-timings in Section~\ref{sec:multirun} (typically 40--80\,ms of pure
+timings in Section~\ref{sec:multirun} (typically 90--160\,ms of pure
 computation); as noted in the Table~\ref{tab:netflix_cmov4} footnote, an
 earlier draft of this revision reported 36.6\,s here under a different
 pipeline configuration dominated by live per-call pricing API round-trips.
@@ -1607,14 +1614,13 @@ modest but concrete benefits. \cmo surfaces this trade-off explicitly and
 quantifiably rather than resolving it unilaterally; under this snapshot the
 two Pareto points are close enough on both dimensions that the choice between
 them is primarily a matter of risk tolerance rather than a clear win for
-either. These two points are the heuristic engine's frontier: the exhaustive
-enumeration of Section~\ref{sec:netflix_exact} shows that the \$630.50 point is
-itself dominated by cheaper and faster configurations on the exact frontier, so
-the figures above describe what the pipeline returns and not the true optimum.
+either. The exhaustive enumeration of Section~\ref{sec:netflix_exact} confirms
+that both points are Pareto-optimal and that \$630.50 is the exact minimum cost,
+although five other exact frontier points lie between them.
 
 \textbf{Dependency-aware latency modelling produces more actionable results.}
 \cmofour's critical-path analysis estimates a lower end-to-end
-latency (10.46\,ms) for its own top-ranked configuration than \cmothree's
+latency (10.54\,ms) for its own top-ranked configuration than \cmothree's
 average-latency model estimates for its own top-ranked configuration
 (15.62\,ms). Because the two models can select different provider
 assignments, this is not a like-for-like reduction on one fixed
@@ -1651,26 +1657,24 @@ To place the \cmo results in context, we ran the GA baseline (identical
 configuration to the 18-component experiments: 50~individuals,
 100~generations) on the Netflix 13-component scenario for 10~independent
 seeds, using the same live pricing snapshot (17~December~2026) as the other
-experiments in this revision. The GA achieved a mean cost of \$625.49
-$\pm$\$11.16 (range \$608.50--\$633.73) and a mean latency of 16.50
-$\pm$2.59\,ms, at a mean runtime of approximately 994\,ms across all ten
-seeds (no run in this batch encountered an anomalous delay), substantially
-slower than \cmothree's approximately 3.2\,ms pipeline runtime
-(Section~\ref{sec:netflix_explain}). Provider diversity varied across seeds:
-7 of 10 runs used 2 providers (vendor risk 0.5, matching \cmothree's choice
-under this snapshot) and 3 of 10 used 3 providers (vendor risk 0.333); no run
-in this batch collapsed to a single provider. Scored on the same
+experiments in this revision. The GA achieved a mean cost of \$650.05
+$\pm$\$29.73 (range \$631.50--\$716.57) and a mean latency of 15.36
+$\pm$0.71\,ms, at a mean runtime of approximately 1\,177\,ms across all ten
+seeds, substantially
+slower than \cmothree's approximately 3.0\,ms pipeline runtime
+(Section~\ref{sec:netflix_explain}). All ten runs used 2 providers (vendor risk
+0.5, matching \cmothree's choice under this snapshot). Scored on the same
 six-dimensional MCDA objective, the five GA seeds for which we computed a
-full MCDA breakdown (seeds~0--4) have a mean score of 0.7676
-($\pm$0.0234), compared with \cmothree's deterministic MCDA of 0.7677 -- the
+full MCDA breakdown (seeds~0--4) have a mean score of 0.7823
+($\pm$0.0051), compared with \cmothree's deterministic MCDA of 0.7843 -- the
 two are, for practical purposes, indistinguishable under this snapshot (a
-difference of 0.0001); we did not compute the full MCDA breakdown for the
+difference of 0.0020); we did not compute the full MCDA breakdown for the
 remaining five GA seeds and do not extend this comparison to the full set of
 ten. We report this plainly rather than
 selectively, consistent with Section~\ref{sec:mcdasensitivity}:
 \cmothree's contribution on this scenario is not a higher MCDA score, nor
-(under this particular snapshot) a guaranteed higher provider count than GA
-typically finds, but a deterministic, auditable recommendation with a full
+(under this particular snapshot) a different provider count than GA
+finds, but a deterministic, auditable recommendation with a full
 constraint-proof and rule-trace record that GA does not produce, regardless
 of which prices happen to be cheapest on a given day.
 
@@ -1687,7 +1691,7 @@ involves reserved instance pricing, custom network arrangements, and Open
 Connect hardware that cannot be captured by public list prices. We therefore
 present this case study as an illustrative, reproducible scenario, useful
 for showing how \cmo's constraint proofs, rule traces, and deterministic
-provider-diversity guarantee apply to a real, publicly documented
+provider-count constraint apply to a real, publicly documented
 architecture, rather than as validation of any specific cost, latency, or
 MCDA-margin figure against Netflix's actual production deployment. The
 relative patterns that do not depend on the pricing snapshot (which
@@ -1708,32 +1712,32 @@ strong feasibility guarantees and low runtime. In the eighteen-component
 scenario, \cmofour deterministically found the same cost--latency combination
 across all 30~runs ($\sigma=0$; Table~\ref{tab:multirun}), indicating that its
 feasible search and expert scoring logic are exactly stable under the fixed
-architecture and constraints. Excluding a single run that encountered an
-isolated system-level scheduling delay (Section~\ref{sec:multirun}), its
-runtime remained within approximately 40\,ms to 80\,ms, which is well within
+architecture and constraints. Its
+runtime remained within approximately 90\,ms to 160\,ms
+(Section~\ref{sec:multirun}), which is well within
 interactive thresholds for decision support.
 
 In \cmofour, the recommended solution on the evaluated architecture uses three
-providers, with a monthly cost of \$487.88 and a latency of 21.11\,ms (Table
-\ref{tab:multirun}). The multi-cloud analysis estimates a cross-cloud latency
-penalty of approximately 10\,ms and monthly cross-provider data-transfer costs
-of about \$150 for a 100\,GB workload, corresponding to roughly \$1\,800 per
-year in additional spend. Operational complexity is rated as high, with three
-separate provider consoles to manage. These figures illustrate that
+providers, with a monthly cost of \$761.10 and a latency of 20.50\,ms (Table
+\ref{tab:multirun}). The model includes a cross-cloud latency
+penalty of approximately 10\,ms for a three-provider configuration and monthly cross-provider
+data-transfer costs of \$33 for a 100\,GB workload (about \$396 per
+year); three separate provider consoles must also be managed. These figures illustrate that
 Pareto-optimality in cost and latency alone does not resolve multi-cloud
 operational concerns, which must be addressed either via additional
 objectives (such as risk or complexity) or through rule-based penalties and
 practitioner judgement.
 
-From a pure cost--latency standpoint, the GA baseline did achieve a better
-point on average: mean \$403.76 ($\pm$\$4.53) and 20.76\,ms ($\pm$0.72)
-compared with \cmofour's \$487.88 and 21.11\,ms (Table~\ref{tab:multirun}).
+From a pure cost--latency standpoint, the GA baseline is not clearly better on
+average: mean \$765.64 ($\pm$\$14.68) and 19.40\,ms ($\pm$1.63) compared with
+\cmofour's \$761.10 and 20.50\,ms (Table~\ref{tab:multirun}), although its best
+runs (\$741.10, 15.67\,ms) dominate \cmofour's single recommendation.
 This raises a natural question. Why prefer the CSP--Expert--Pareto approach when
-GA can find a cheaper configuration with similar latency? The answer lies in
+GA can occasionally find a cheaper and faster configuration? The answer lies in
 several factors that matter for enterprise decision making.
 
 First, \textbf{runtime and determinism} are not trivial. The GA took around
-1.4\,s to converge to its best solution in the eighteen-component scenario and
+1.5\,s to converge to its best solution in the eighteen-component scenario and
 required multiple evaluations and fine-tuned parameters. In systems where
 constraints are frequently adjusted or where many what-if scenarios must be
 evaluated, these overheads accumulate. \cmofour, in contrast, offers
@@ -1784,15 +1788,15 @@ services~\cite{aws_netflix,netflix_zuul,netflix_atlas,netflix_titus,netflix_open
 and live cloud pricing. \cmo identified hybrid configurations that are
 Pareto-competitive with Netflix's current all-AWS deployment, surfaced the
 vendor lock-in penalties for AWS-specific services (Kinesis, DynamoDB, EKS),
-and completed the full pipeline in under 230\,ms including pricing API calls.
-A GA baseline on the same scenario took ${\sim}$1.4\,s, substantially slower
-than \cmothree, and its provider diversity varied across seeds (2 or 3
-providers, never collapsing to a single provider in this run). Under the
-pricing snapshot used in this evaluation, GA's mean MCDA score across the ten
-seeds (0.7387) was in fact \emph{higher} than \cmothree's deterministic score
-(0.6855); we report this honestly (Section~\ref{sec:mcdasensitivity},
-Section~\ref{sec:discussion}) rather than selectively, since it is consistent
-with the synthetic eighteen-component results. What generalises from
+and completed the full pipeline in under 50\,ms using the pre-fetched pricing snapshot.
+A GA baseline on the same scenario took ${\sim}$1.2\,s, substantially slower
+than \cmothree, and all its runs used two providers, like \cmothree.
+Under the pricing snapshot used in this evaluation, GA's mean MCDA score across
+five seeds (0.7823) was marginally \emph{lower} than \cmothree's deterministic
+score (0.7843), a difference too small to be meaningful, and \cmothree's
+minimum-cost solution coincides with the exact optimum (Section~\ref{sec:netflix_exact}); we report these
+numbers without drawing a general conclusion, since on the synthetic
+eighteen-component scenario the ordering is the opposite. What generalises from
 synthetic benchmarks to this real-world scenario is not a claim that \cmo
 attains a higher aggregate score, but that it deterministically satisfies the
 provider-diversity constraint and produces a fully auditable decision trail
@@ -1822,7 +1826,16 @@ initially submitted manuscript, and several relative comparisons changed
 along with the absolute figures: most notably, which method attains the
 higher aggregate MCDA score on the eighteen-component and Netflix scenarios
 (Section~\ref{sec:mcdasensitivity}) reversed direction between the two
-snapshots. This is a genuine threat to the stability of any single-snapshot
+snapshots. A second re-run followed the discovery of a data defect on our side:
+the snapshot contained no price at all for Azure Storage and Azure Cosmos DB, and
+the cost lookup silently resolved a missing price to \$0.00, so any method, and any
+exact baseline, could lower its cost by selecting those two services. We now fill
+every service for which the live fetch returned no price from the project's
+documented static baseline (\$25 for Azure Storage, \$30 for Azure Cosmos DB and
+\$0.00 for Azure AD), flag each filled service in the snapshot file, and we
+corrected the Greedy-Cost baseline, which treated a \$0.00 price as infinite. All
+results in this paper were recomputed after these corrections. This is a genuine
+threat to the stability of any single-snapshot
 scalar comparison, not only to absolute dollar figures, and it is one reason
 we now report \cmo's contribution primarily in terms of feasibility
 guarantees, determinism, and auditability (Sections~\ref{sec:multirun}
@@ -1833,10 +1846,11 @@ routing changes, and infrastructure evolution, compounding this effect.
 A further threat is the incompleteness of the heuristic search. For the
 13-component Netflix scenario we compared the pipeline against an exhaustive
 enumeration (Section~\ref{sec:netflix_exact}): the heuristic engine evaluates only
-50 candidate configurations, returns a minimum-cost solution 4.30\% above the true
-optimum, and recovers one of the eight exact Pareto-optimal points. On the
+50 candidate configurations; in the reported run its two-point frontier lies on the
+exact seven-point frontier and its minimum cost equals the exact optimum, but this is
+not guaranteed, because the sampled candidates vary between runs. On the
 eighteen-component scenario the exact frontier (Table~\ref{tab:exact18}) shows that
-the top-ranked \cmofour solution is 6.6\% above the exact minimum cost. Both exact
+the top-ranked \cmofour solution is 2.8\% above the exact minimum cost. Both exact
 baselines use the configuration-level cost and average-latency model shared by the
 CSP engine and the baselines; we have no exact baseline for the critical-path
 (\texttt{graph\_latency}) cost model of the Netflix \cmofour run, whose optimality gap
@@ -1934,8 +1948,9 @@ with sub-second runtime and multi-point Pareto frontiers (averaging 4--5 points
 per run) that offer actionable alternatives rather than a single opaque
 recommendation. We do not claim that \cmofour dominates GA on cost, latency,
 or aggregate MCDA score under the pricing snapshot used in this
-revision (Section~\ref{sec:multirun}); indeed the GA baseline attains a higher
-mean MCDA score in several of the weight profiles tested
+revision (Section~\ref{sec:multirun}): GA's mean latency is significantly lower,
+its best runs dominate \cmofour's recommendation, and the baselines attain
+equal or higher MCDA scores in four of the five weight profiles tested
 (Section~\ref{sec:mcdasensitivity}). What \cmo maintains relative to these
 baselines is strict feasibility discipline: every returned solution
 provably satisfies the stated budget, latency, and provider-count

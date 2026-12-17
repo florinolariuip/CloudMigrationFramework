@@ -11,7 +11,7 @@
         0.05
       ],
       "algorithm": "CMOv4",
-      "mcda_score": 0.6923
+      "mcda_score": 0.7238
     },
     {
       "profile": "Balanced (default)",
@@ -24,7 +24,7 @@
         0.05
       ],
       "algorithm": "GA",
-      "mcda_score": 0.7225
+      "mcda_score": 0.727
     },
     {
       "profile": "Balanced (default)",
@@ -37,7 +37,7 @@
         0.05
       ],
       "algorithm": "GreedyCost",
-      "mcda_score": 0.6923
+      "mcda_score": 0.7238
     },
     {
       "profile": "Balanced (default)",
@@ -50,7 +50,7 @@
         0.05
       ],
       "algorithm": "GreedyLatency",
-      "mcda_score": 0.7523
+      "mcda_score": 0.7761
     },
     {
       "profile": "Balanced (default)",
@@ -63,7 +63,7 @@
         0.05
       ],
       "algorithm": "WeightedSum",
-      "mcda_score": 0.7205
+      "mcda_score": 0.7247
     },
     {
       "profile": "Balanced (default)",
@@ -76,7 +76,7 @@
         0.05
       ],
       "algorithm": "Random",
-      "mcda_score": 0.6342
+      "mcda_score": 0.624
     },
     {
       "profile": "Cost-focused",
@@ -89,7 +89,7 @@
         0.05
       ],
       "algorithm": "CMOv4",
-      "mcda_score": 0.7412
+      "mcda_score": 0.7929
     },
     {
       "profile": "Cost-focused",
@@ -102,7 +102,7 @@
         0.05
       ],
       "algorithm": "GA",
-      "mcda_score": 0.7918
+      "mcda_score": 0.7909
     },
     {
       "profile": "Cost-focused",
@@ -115,7 +115,7 @@
         0.05
       ],
       "algorithm": "GreedyCost",
-      "mcda_score": 0.7412
+      "mcda_score": 0.7929
     },
     {
       "profile": "Cost-focused",
@@ -128,7 +128,7 @@
         0.05
       ],
       "algorithm": "GreedyLatency",
-      "mcda_score": 0.749
+      "mcda_score": 0.7908
     },
     {
       "profile": "Cost-focused",
@@ -141,281 +141,281 @@
         0.05
       ],
       "algorithm": "WeightedSum",
+      "mcda_score": 0.7855
+    },
+    {
+      "profile": "Cost-focused",
+      "weights": [
+        0.55,
+        0.15,
+        0.1,
+        0.1,
+        0.05,
+        0.05
+      ],
+      "algorithm": "Random",
+      "mcda_score": 0.6166
+    },
+    {
+      "profile": "Performance-critical",
+      "weights": [
+        0.15,
+        0.55,
+        0.1,
+        0.1,
+        0.05,
+        0.05
+      ],
+      "algorithm": "CMOv4",
+      "mcda_score": 0.4405
+    },
+    {
+      "profile": "Performance-critical",
+      "weights": [
+        0.15,
+        0.55,
+        0.1,
+        0.1,
+        0.05,
+        0.05
+      ],
+      "algorithm": "GA",
+      "mcda_score": 0.4585
+    },
+    {
+      "profile": "Performance-critical",
+      "weights": [
+        0.15,
+        0.55,
+        0.1,
+        0.1,
+        0.05,
+        0.05
+      ],
+      "algorithm": "GreedyCost",
+      "mcda_score": 0.4405
+    },
+    {
+      "profile": "Performance-critical",
+      "weights": [
+        0.15,
+        0.55,
+        0.1,
+        0.1,
+        0.05,
+        0.05
+      ],
+      "algorithm": "GreedyLatency",
+      "mcda_score": 0.7395
+    },
+    {
+      "profile": "Performance-critical",
+      "weights": [
+        0.15,
+        0.55,
+        0.1,
+        0.1,
+        0.05,
+        0.05
+      ],
+      "algorithm": "WeightedSum",
+      "mcda_score": 0.4596
+    },
+    {
+      "profile": "Performance-critical",
+      "weights": [
+        0.15,
+        0.55,
+        0.1,
+        0.1,
+        0.05,
+        0.05
+      ],
+      "algorithm": "Random",
+      "mcda_score": 0.3766
+    },
+    {
+      "profile": "Security-first",
+      "weights": [
+        0.1,
+        0.1,
+        0.15,
+        0.45,
+        0.15,
+        0.05
+      ],
+      "algorithm": "CMOv4",
+      "mcda_score": 0.6619
+    },
+    {
+      "profile": "Security-first",
+      "weights": [
+        0.1,
+        0.1,
+        0.15,
+        0.45,
+        0.15,
+        0.05
+      ],
+      "algorithm": "GA",
+      "mcda_score": 0.6642
+    },
+    {
+      "profile": "Security-first",
+      "weights": [
+        0.1,
+        0.1,
+        0.15,
+        0.45,
+        0.15,
+        0.05
+      ],
+      "algorithm": "GreedyCost",
+      "mcda_score": 0.6619
+    },
+    {
+      "profile": "Security-first",
+      "weights": [
+        0.1,
+        0.1,
+        0.15,
+        0.45,
+        0.15,
+        0.05
+      ],
+      "algorithm": "GreedyLatency",
+      "mcda_score": 0.6704
+    },
+    {
+      "profile": "Security-first",
+      "weights": [
+        0.1,
+        0.1,
+        0.15,
+        0.45,
+        0.15,
+        0.05
+      ],
+      "algorithm": "WeightedSum",
+      "mcda_score": 0.6636
+    },
+    {
+      "profile": "Security-first",
+      "weights": [
+        0.1,
+        0.1,
+        0.15,
+        0.45,
+        0.15,
+        0.05
+      ],
+      "algorithm": "Random",
+      "mcda_score": 0.6276
+    },
+    {
+      "profile": "Vendor-risk-averse",
+      "weights": [
+        0.15,
+        0.1,
+        0.1,
+        0.1,
+        0.5,
+        0.05
+      ],
+      "algorithm": "CMOv4",
+      "mcda_score": 0.8369
+    },
+    {
+      "profile": "Vendor-risk-averse",
+      "weights": [
+        0.15,
+        0.1,
+        0.1,
+        0.1,
+        0.5,
+        0.05
+      ],
+      "algorithm": "GA",
+      "mcda_score": 0.8385
+    },
+    {
+      "profile": "Vendor-risk-averse",
+      "weights": [
+        0.15,
+        0.1,
+        0.1,
+        0.1,
+        0.5,
+        0.05
+      ],
+      "algorithm": "GreedyCost",
+      "mcda_score": 0.8369
+    },
+    {
+      "profile": "Vendor-risk-averse",
+      "weights": [
+        0.15,
+        0.1,
+        0.1,
+        0.1,
+        0.5,
+        0.05
+      ],
+      "algorithm": "GreedyLatency",
+      "mcda_score": 0.7506
+    },
+    {
+      "profile": "Vendor-risk-averse",
+      "weights": [
+        0.15,
+        0.1,
+        0.1,
+        0.1,
+        0.5,
+        0.05
+      ],
+      "algorithm": "WeightedSum",
+      "mcda_score": 0.8374
+    },
+    {
+      "profile": "Vendor-risk-averse",
+      "weights": [
+        0.15,
+        0.1,
+        0.1,
+        0.1,
+        0.5,
+        0.05
+      ],
+      "algorithm": "Random",
       "mcda_score": 0.787
-    },
-    {
-      "profile": "Cost-focused",
-      "weights": [
-        0.55,
-        0.15,
-        0.1,
-        0.1,
-        0.05,
-        0.05
-      ],
-      "algorithm": "Random",
-      "mcda_score": 0.6417
-    },
-    {
-      "profile": "Performance-critical",
-      "weights": [
-        0.15,
-        0.55,
-        0.1,
-        0.1,
-        0.05,
-        0.05
-      ],
-      "algorithm": "CMOv4",
-      "mcda_score": 0.4121
-    },
-    {
-      "profile": "Performance-critical",
-      "weights": [
-        0.15,
-        0.55,
-        0.1,
-        0.1,
-        0.05,
-        0.05
-      ],
-      "algorithm": "GA",
-      "mcda_score": 0.4368
-    },
-    {
-      "profile": "Performance-critical",
-      "weights": [
-        0.15,
-        0.55,
-        0.1,
-        0.1,
-        0.05,
-        0.05
-      ],
-      "algorithm": "GreedyCost",
-      "mcda_score": 0.4121
-    },
-    {
-      "profile": "Performance-critical",
-      "weights": [
-        0.15,
-        0.55,
-        0.1,
-        0.1,
-        0.05,
-        0.05
-      ],
-      "algorithm": "GreedyLatency",
-      "mcda_score": 0.7236
-    },
-    {
-      "profile": "Performance-critical",
-      "weights": [
-        0.15,
-        0.55,
-        0.1,
-        0.1,
-        0.05,
-        0.05
-      ],
-      "algorithm": "WeightedSum",
-      "mcda_score": 0.4382
-    },
-    {
-      "profile": "Performance-critical",
-      "weights": [
-        0.15,
-        0.55,
-        0.1,
-        0.1,
-        0.05,
-        0.05
-      ],
-      "algorithm": "Random",
-      "mcda_score": 0.3686
-    },
-    {
-      "profile": "Security-first",
-      "weights": [
-        0.1,
-        0.1,
-        0.15,
-        0.45,
-        0.15,
-        0.05
-      ],
-      "algorithm": "CMOv4",
-      "mcda_score": 0.6505
-    },
-    {
-      "profile": "Security-first",
-      "weights": [
-        0.1,
-        0.1,
-        0.15,
-        0.45,
-        0.15,
-        0.05
-      ],
-      "algorithm": "GA",
-      "mcda_score": 0.6612
-    },
-    {
-      "profile": "Security-first",
-      "weights": [
-        0.1,
-        0.1,
-        0.15,
-        0.45,
-        0.15,
-        0.05
-      ],
-      "algorithm": "GreedyCost",
-      "mcda_score": 0.6505
-    },
-    {
-      "profile": "Security-first",
-      "weights": [
-        0.1,
-        0.1,
-        0.15,
-        0.45,
-        0.15,
-        0.05
-      ],
-      "algorithm": "GreedyLatency",
-      "mcda_score": 0.6621
-    },
-    {
-      "profile": "Security-first",
-      "weights": [
-        0.1,
-        0.1,
-        0.15,
-        0.45,
-        0.15,
-        0.05
-      ],
-      "algorithm": "WeightedSum",
-      "mcda_score": 0.6607
-    },
-    {
-      "profile": "Security-first",
-      "weights": [
-        0.1,
-        0.1,
-        0.15,
-        0.45,
-        0.15,
-        0.05
-      ],
-      "algorithm": "Random",
-      "mcda_score": 0.63
-    },
-    {
-      "profile": "Vendor-risk-averse",
-      "weights": [
-        0.15,
-        0.1,
-        0.1,
-        0.1,
-        0.5,
-        0.05
-      ],
-      "algorithm": "CMOv4",
-      "mcda_score": 0.8212
-    },
-    {
-      "profile": "Vendor-risk-averse",
-      "weights": [
-        0.15,
-        0.1,
-        0.1,
-        0.1,
-        0.5,
-        0.05
-      ],
-      "algorithm": "GA",
-      "mcda_score": 0.8362
-    },
-    {
-      "profile": "Vendor-risk-averse",
-      "weights": [
-        0.15,
-        0.1,
-        0.1,
-        0.1,
-        0.5,
-        0.05
-      ],
-      "algorithm": "GreedyCost",
-      "mcda_score": 0.8212
-    },
-    {
-      "profile": "Vendor-risk-averse",
-      "weights": [
-        0.15,
-        0.1,
-        0.1,
-        0.1,
-        0.5,
-        0.05
-      ],
-      "algorithm": "GreedyLatency",
-      "mcda_score": 0.7386
-    },
-    {
-      "profile": "Vendor-risk-averse",
-      "weights": [
-        0.15,
-        0.1,
-        0.1,
-        0.1,
-        0.5,
-        0.05
-      ],
-      "algorithm": "WeightedSum",
-      "mcda_score": 0.8352
-    },
-    {
-      "profile": "Vendor-risk-averse",
-      "weights": [
-        0.15,
-        0.1,
-        0.1,
-        0.1,
-        0.5,
-        0.05
-      ],
-      "algorithm": "Random",
-      "mcda_score": 0.7921
     }
   ],
   "top_method_by_profile": [
     {
       "profile": "Balanced (default)",
       "top_method": "GreedyLatency",
-      "top_score": 0.7523
+      "top_score": 0.7761
     },
     {
       "profile": "Cost-focused",
-      "top_method": "GA",
-      "top_score": 0.7918
+      "top_method": "CMOv4",
+      "top_score": 0.7929
     },
     {
       "profile": "Performance-critical",
       "top_method": "GreedyLatency",
-      "top_score": 0.7236
+      "top_score": 0.7395
     },
     {
       "profile": "Security-first",
       "top_method": "GreedyLatency",
-      "top_score": 0.6621
+      "top_score": 0.6704
     },
     {
       "profile": "Vendor-risk-averse",
       "top_method": "GA",
-      "top_score": 0.8362
+      "top_score": 0.8385
     }
   ]
 }

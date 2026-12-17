@@ -1,31 +1,31 @@
 profile,weights,algorithm,mcda_score
-Balanced (default),"(0.3, 0.2, 0.2, 0.15, 0.1, 0.05)",CMOv4,0.6923
-Balanced (default),"(0.3, 0.2, 0.2, 0.15, 0.1, 0.05)",GA,0.7225
-Balanced (default),"(0.3, 0.2, 0.2, 0.15, 0.1, 0.05)",GreedyCost,0.6923
-Balanced (default),"(0.3, 0.2, 0.2, 0.15, 0.1, 0.05)",GreedyLatency,0.7523
-Balanced (default),"(0.3, 0.2, 0.2, 0.15, 0.1, 0.05)",WeightedSum,0.7205
-Balanced (default),"(0.3, 0.2, 0.2, 0.15, 0.1, 0.05)",Random,0.6342
-Cost-focused,"(0.55, 0.15, 0.1, 0.1, 0.05, 0.05)",CMOv4,0.7412
-Cost-focused,"(0.55, 0.15, 0.1, 0.1, 0.05, 0.05)",GA,0.7918
-Cost-focused,"(0.55, 0.15, 0.1, 0.1, 0.05, 0.05)",GreedyCost,0.7412
-Cost-focused,"(0.55, 0.15, 0.1, 0.1, 0.05, 0.05)",GreedyLatency,0.749
-Cost-focused,"(0.55, 0.15, 0.1, 0.1, 0.05, 0.05)",WeightedSum,0.787
-Cost-focused,"(0.55, 0.15, 0.1, 0.1, 0.05, 0.05)",Random,0.6417
-Performance-critical,"(0.15, 0.55, 0.1, 0.1, 0.05, 0.05)",CMOv4,0.4121
-Performance-critical,"(0.15, 0.55, 0.1, 0.1, 0.05, 0.05)",GA,0.4368
-Performance-critical,"(0.15, 0.55, 0.1, 0.1, 0.05, 0.05)",GreedyCost,0.4121
-Performance-critical,"(0.15, 0.55, 0.1, 0.1, 0.05, 0.05)",GreedyLatency,0.7236
-Performance-critical,"(0.15, 0.55, 0.1, 0.1, 0.05, 0.05)",WeightedSum,0.4382
-Performance-critical,"(0.15, 0.55, 0.1, 0.1, 0.05, 0.05)",Random,0.3686
-Security-first,"(0.1, 0.1, 0.15, 0.45, 0.15, 0.05)",CMOv4,0.6505
-Security-first,"(0.1, 0.1, 0.15, 0.45, 0.15, 0.05)",GA,0.6612
-Security-first,"(0.1, 0.1, 0.15, 0.45, 0.15, 0.05)",GreedyCost,0.6505
-Security-first,"(0.1, 0.1, 0.15, 0.45, 0.15, 0.05)",GreedyLatency,0.6621
-Security-first,"(0.1, 0.1, 0.15, 0.45, 0.15, 0.05)",WeightedSum,0.6607
-Security-first,"(0.1, 0.1, 0.15, 0.45, 0.15, 0.05)",Random,0.63
-Vendor-risk-averse,"(0.15, 0.1, 0.1, 0.1, 0.5, 0.05)",CMOv4,0.8212
-Vendor-risk-averse,"(0.15, 0.1, 0.1, 0.1, 0.5, 0.05)",GA,0.8362
-Vendor-risk-averse,"(0.15, 0.1, 0.1, 0.1, 0.5, 0.05)",GreedyCost,0.8212
-Vendor-risk-averse,"(0.15, 0.1, 0.1, 0.1, 0.5, 0.05)",GreedyLatency,0.7386
-Vendor-risk-averse,"(0.15, 0.1, 0.1, 0.1, 0.5, 0.05)",WeightedSum,0.8352
-Vendor-risk-averse,"(0.15, 0.1, 0.1, 0.1, 0.5, 0.05)",Random,0.7921
+Balanced (default),"(0.3, 0.2, 0.2, 0.15, 0.1, 0.05)",CMOv4,0.7238
+Balanced (default),"(0.3, 0.2, 0.2, 0.15, 0.1, 0.05)",GA,0.727
+Balanced (default),"(0.3, 0.2, 0.2, 0.15, 0.1, 0.05)",GreedyCost,0.7238
+Balanced (default),"(0.3, 0.2, 0.2, 0.15, 0.1, 0.05)",GreedyLatency,0.7761
+Balanced (default),"(0.3, 0.2, 0.2, 0.15, 0.1, 0.05)",WeightedSum,0.7247
+Balanced (default),"(0.3, 0.2, 0.2, 0.15, 0.1, 0.05)",Random,0.624
+Cost-focused,"(0.55, 0.15, 0.1, 0.1, 0.05, 0.05)",CMOv4,0.7929
+Cost-focused,"(0.55, 0.15, 0.1, 0.1, 0.05, 0.05)",GA,0.7909
+Cost-focused,"(0.55, 0.15, 0.1, 0.1, 0.05, 0.05)",GreedyCost,0.7929
+Cost-focused,"(0.55, 0.15, 0.1, 0.1, 0.05, 0.05)",GreedyLatency,0.7908
+Cost-focused,"(0.55, 0.15, 0.1, 0.1, 0.05, 0.05)",WeightedSum,0.7855
+Cost-focused,"(0.55, 0.15, 0.1, 0.1, 0.05, 0.05)",Random,0.6166
+Performance-critical,"(0.15, 0.55, 0.1, 0.1, 0.05, 0.05)",CMOv4,0.4405
+Performance-critical,"(0.15, 0.55, 0.1, 0.1, 0.05, 0.05)",GA,0.4585
+Performance-critical,"(0.15, 0.55, 0.1, 0.1, 0.05, 0.05)",GreedyCost,0.4405
+Performance-critical,"(0.15, 0.55, 0.1, 0.1, 0.05, 0.05)",GreedyLatency,0.7395
+Performance-critical,"(0.15, 0.55, 0.1, 0.1, 0.05, 0.05)",WeightedSum,0.4596
+Performance-critical,"(0.15, 0.55, 0.1, 0.1, 0.05, 0.05)",Random,0.3766
+Security-first,"(0.1, 0.1, 0.15, 0.45, 0.15, 0.05)",CMOv4,0.6619
+Security-first,"(0.1, 0.1, 0.15, 0.45, 0.15, 0.05)",GA,0.6642
+Security-first,"(0.1, 0.1, 0.15, 0.45, 0.15, 0.05)",GreedyCost,0.6619
+Security-first,"(0.1, 0.1, 0.15, 0.45, 0.15, 0.05)",GreedyLatency,0.6704
+Security-first,"(0.1, 0.1, 0.15, 0.45, 0.15, 0.05)",WeightedSum,0.6636
+Security-first,"(0.1, 0.1, 0.15, 0.45, 0.15, 0.05)",Random,0.6276
+Vendor-risk-averse,"(0.15, 0.1, 0.1, 0.1, 0.5, 0.05)",CMOv4,0.8369
+Vendor-risk-averse,"(0.15, 0.1, 0.1, 0.1, 0.5, 0.05)",GA,0.8385
+Vendor-risk-averse,"(0.15, 0.1, 0.1, 0.1, 0.5, 0.05)",GreedyCost,0.8369
+Vendor-risk-averse,"(0.15, 0.1, 0.1, 0.1, 0.5, 0.05)",GreedyLatency,0.7506
+Vendor-risk-averse,"(0.15, 0.1, 0.1, 0.1, 0.5, 0.05)",WeightedSum,0.8374
+Vendor-risk-averse,"(0.15, 0.1, 0.1, 0.1, 0.5, 0.05)",Random,0.787
