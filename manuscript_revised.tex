@@ -1913,23 +1913,34 @@ be required to confirm this expectation.
 \label{sec:validation}
 
 Beyond unit tests for individual functions, the backend includes a core
-optimisation validation suite with 14 out of 14 tests passing. These tests cover
-CSP constraint satisfaction, solution deduplication (achieving roughly 50\%
-reduction in near-duplicate configurations), Pareto frontier non-dominance,
-budget-relative thresholds, and instance-count scaling in \cmofour. An extended
-backend suite of 32 tests with 10 subtests validates pricing integration and
-caching behaviour using live Azure Retail API calls and static AWS/GCP tables,
-as well as the consistency of explanation metrics and baseline comparisons
-across runs.
+optimisation validation suite of 14 tests, all of which pass in the version
+evaluated here. These tests cover CSP constraint satisfaction, solution
+deduplication, Pareto frontier non-dominance, budget-relative thresholds, and
+instance-count scaling in \cmofour. A further backend suite of 19 test functions (containing 10
+subtests) covers pricing validation and correction, caching behaviour,
+edge cases, and a smoke test of the NSGA-II/MOEA/D experiment runner; these also
+pass. We ran both suites for the final version of the code (33 tests in total,
+33 passing).
 
-We also conducted 16 sensitivity experiments. Varying the budget across five
-levels yields on average four feasible solutions per setting, while tightening
-the latency constraint across five levels yields around three solutions on
-average. Provider diversity has the largest impact: allowing up to three
-providers can yield up to 34~times more feasible solutions than forcing a single
-provider. Varying the component count between 5 and 18~components produces on
-average six feasible solutions, with optimisation times ranging between
-approximately 5\,ms and 460\,ms.
+We also ran an exploratory sensitivity script (\texttt{backend/sensitivity\_analysis.py};
+raw output in \texttt{experiments/results/sensitivity\_analysis\_16runs.json})
+with 16 settings on the default CSP engine, all with a latency limit of 12\,ms
+and at most two providers unless the parameter varied is that limit. It is a
+coarse probe of the heuristic engine, not a statistical study, and its
+counts are small: the engine returned between 0 and 5 feasible solutions per
+setting. Varying the budget from \$2\,000 to \$10\,000 left the result unchanged
+(2 feasible solutions, best \$904.00 at 11.06\,ms), so the budget is not binding
+for this architecture. Latency limits of 8\,ms and 10\,ms were infeasible,
+while 12, 15 and 20\,ms yielded 2, 4 and 5 feasible solutions
+(Pareto sizes 1, 3 and 3). Varying the provider limit between one and three
+did not change the output, because the sampled solutions already satisfied the
+tightest limit. Finally, for 6, 10 and 15 components the engine found 3, 3 and
+2 feasible solutions (after deduplication, which removed duplicates in the
+first two cases) and ran in 8--10\,ms in each case (the first run, which
+includes start-up, took 141\,ms). Because the engine samples candidates at random, these counts will vary between runs; we
+therefore draw no conclusion about the effect of provider diversity or of
+component count on the number of feasible solutions, which the exact
+enumerations of Section~\ref{sec:netflix_exact} address more reliably.
 
 % =========================================================================
 \section{Conclusion and Future Work}
