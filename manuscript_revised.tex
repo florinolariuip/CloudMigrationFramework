@@ -75,8 +75,9 @@ deterministic, feasibility-guaranteed recommendation with a fully auditable
 decision trail; only the decision trail is unique to \cmo, since a
 deterministic greedy-cost baseline is also reproducible and feasible. An exhaustive
 enumeration of the Netflix search space (1\,594\,323 configurations) quantifies
-what the heuristic search gives up: it is not exact, and it recovers one of
-eight true Pareto-optimal points. A real-world Netflix
+what the heuristic search gives up: it is not exact: it recovers one of
+eight true Pareto-optimal points on Netflix, and on the eighteen-component
+scenario its top-ranked solution is 6.6\% above the exact minimum cost. A real-world Netflix
 streaming-architecture case study, built from public documentation and live
 multi-cloud pricing, confirms this trade-off and shows \cmo consistently
 satisfying provider-diversity constraints that the genetic-algorithm
@@ -188,7 +189,9 @@ further demonstrates generalisability.
 Cloud service selection and migration support has been widely studied, often
 from the perspective of MCDA or metaheuristic optimisation; Jamshidi et
 al.~\cite{jamshidi_review} provide a systematic review of the cloud migration
-research literature. Many approaches
+research literature, and Mohamed and Abdelsalam~\cite{mohamed_multicloud}
+propose a constrained multicriteria model for selecting providers in multicloud
+environments, solved with metaheuristics. Many approaches
 treat the problem as one of choosing among candidate services for a single
 application or workload, typically aggregating criteria such as cost,
 performance, availability, and security via weighted sums or outranking
@@ -437,7 +440,9 @@ non-dominated configurations that the engine does not enumerate.
 Section~\ref{sec:netflix_exact} quantifies this loss on the 13-component
 Netflix scenario, which is small enough to be enumerated exhaustively
 ($3^{13}=1\,594\,323$ configurations): there, \cmothree's heuristic frontier
-recovers one of the eight true Pareto-optimal points.
+recovers one of the eight true Pareto-optimal points, and on the eighteen-component
+scenario (Table~\ref{tab:exact18}) the top-ranked solution is 6.6\% above the exact
+minimum cost.
 
 \subsection{Expert Rule System}
 \label{sec:expert}
@@ -843,12 +848,14 @@ six-dimensional MCDA objective (Table~\ref{tab:mcda-baselines}), \cmofour is
 likewise not always the top scorer: with the pricing snapshot used in this
 evaluation, GA attains a higher aggregate MCDA score than \cmofour. \cmo's
 advantage is therefore not a claim of superior optimisation quality; it is
-that \cmofour is the only method evaluated here that (i)~guarantees the
-returned solution is feasible with respect to all hard constraints, (ii)~is
-fully deterministic given the architecture and constraint set, and
-(iii)~produces an auditable decision trail (constraint proofs, rule traces,
-and decision paths) for every recommendation, none of which the baselines
-provide.
+that \cmofour (i)~guarantees that the returned solution is feasible with
+respect to all hard constraints, (ii)~is fully deterministic given the
+architecture and constraint set, and (iii)~produces an auditable decision
+trail (constraint proofs, rule traces, and decision paths) for every
+recommendation. Properties (i) and (ii) are shared with the deterministic
+greedy baselines (Greedy-Cost, Greedy-Latency and Weighted Sum are feasible in
+30/30 runs with zero variance, Table~\ref{tab:multirun}); only (iii) is
+unique to \cmofour.
 
 All monetary figures in this section reflect live AWS/GCP/Azure list prices
 captured on 17~December~2026 via the providers' public pricing APIs (AWS, Azure, and GCP live retail-pricing APIs, with out-of-range results replaced by this project's own documented static baseline after an automated plausibility check; Section~\ref{sec:threats} reports this mechanism in full). Because
@@ -874,6 +881,61 @@ clustering of live prices among candidate services changes how many
 configurations tie or narrowly dominate one another. The top-ranked
 recommendation itself remains deterministic even though the size of the
 surrounding frontier varies.
+
+\textbf{Exact baseline for the eighteen-component scenario.}
+The cost and latency of a configuration in this model are sums over the
+components plus a term that depends only on the \emph{set} of providers used
+(data-transfer cost and cross-cloud latency penalty). The exact cost--latency
+Pareto frontier can therefore be computed by dynamic programming over the
+components with Pareto pruning within each provider set, without enumerating
+the $2.58\times10^{8}$ configurations (\texttt{experiments/exact\_pareto\_dp.py}). We validated
+the procedure on the 13-component Netflix scenario, where it reproduces the eight
+points of the brute-force enumeration (Section~\ref{sec:netflix_exact}) exactly,
+and every candidate it produces is re-evaluated with the production cost and
+latency functions; all frontier points also satisfy the dependency rules, so the
+frontier is exact for the constrained problem. The exact frontier has 17~points
+(Table~\ref{tab:exact18}) and a minimum cost of \$714.10. Against it, the
+top-ranked \cmofour solution (\$761.10, 20.50\,ms, identical to Greedy-Cost) costs
+6.6\% more than the exact minimum and is dominated by several frontier points.
+Of the four points in \cmofour's representative-run frontier, two lie on the exact
+frontier (\$826.30/14.00\,ms and \$866.60/11.06\,ms) and two do not. GA ends on the
+exact frontier in 28 of 30 runs (23 at \$719.10, five at \$753.73) and on a dominated
+point (\$775.17, 16.50\,ms) in the other two; none reaches \$714.10. Weighted Sum
+(\$724.10) and Greedy-Latency (\$826.30) also return frontier points.
+Our pipeline thus offers feasibility and an auditable trail, not optimality:
+the cost advantage that the exact analysis exposes lies with GA and Weighted Sum.
+
+\begin{table}[t]
+\centering
+\caption{Exact cost--latency Pareto frontier of the eighteen-component scenario
+(pricing snapshot 17~Dec~2026, dynamic programming). The last column lists which
+method returned the point.}
+\label{tab:exact18}
+\footnotesize
+\begin{tabular}{@{}rrcl@{}}
+\toprule
+Cost (\$/mo) & Lat.\ (ms) & Prov. & Returned by \\
+\midrule
+714.10 & 20.61 & 3 & -- \\
+715.10 & 20.56 & 3 & -- \\
+718.10 & 20.33 & 3 & -- \\
+719.10 & 20.28 & 3 & GA (23/30 runs) \\
+724.10 & 20.22 & 3 & Weighted Sum \\
+740.10 & 15.72 & 2 & -- \\
+741.10 & 15.67 & 2 & -- \\
+746.10 & 15.61 & 2 & -- \\
+748.73 & 14.56 & 2 & -- \\
+749.73 & 14.50 & 2 & -- \\
+752.73 & 14.28 & 2 & -- \\
+753.73 & 14.22 & 2 & GA (5/30 runs) \\
+775.73 & 14.17 & 2 & -- \\
+776.73 & 14.11 & 2 & -- \\
+801.30 & 14.06 & 2 & -- \\
+826.30 & 14.00 & 2 & Greedy-Latency; \cmofour frontier \\
+866.60 & 11.06 & 1 & \cmofour frontier \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[t]
 \centering
@@ -1772,11 +1834,13 @@ A further threat is the incompleteness of the heuristic search. For the
 13-component Netflix scenario we compared the pipeline against an exhaustive
 enumeration (Section~\ref{sec:netflix_exact}): the heuristic engine evaluates only
 50 candidate configurations, returns a minimum-cost solution 4.30\% above the true
-optimum, and recovers one of the eight exact Pareto-optimal points. We were able to
-run this exact comparison only for the average-latency model on the 13-component
-scenario; for the 18-component scenario ($2.6\times10^{8}$ configurations) and for the
-critical-path model we have no exact baseline, so the optimality gap there is
-unknown.
+optimum, and recovers one of the eight exact Pareto-optimal points. On the
+eighteen-component scenario the exact frontier (Table~\ref{tab:exact18}) shows that
+the top-ranked \cmofour solution is 6.6\% above the exact minimum cost. Both exact
+baselines use the configuration-level cost and average-latency model shared by the
+CSP engine and the baselines; we have no exact baseline for the critical-path
+(\texttt{graph\_latency}) cost model of the Netflix \cmofour run, whose optimality gap
+is therefore unknown.
 
 Third, the search strategies within the CSP engine and the hyperparameters of
 GA were chosen pragmatically rather than systematically optimised. Different choices could improve or degrade performance. For instance,
@@ -1987,7 +2051,7 @@ only and do not necessarily reflect those of the European Union. Neither the
 European Union nor the granting authority can be held responsible for them.
 
 % =========================================================================
-\begin{thebibliography}{46}
+\begin{thebibliography}{47}
 
 % ── 1980s ──────────────────────────────────────────────────────────────────
 \bibitem{saaty_ahp}
@@ -2233,6 +2297,12 @@ F.~Olariu, ``CloudMigrationFramework: CSP--Expert--Pareto multi-cloud migration
   \url{https://github.com/florinolariuip/CloudMigrationFramework/tree/CMO_Netflix}.
   Accessed: Dec.~17, 2026.
 
+
+% ── 2020 ───────────────────────────────────────────────────────────────────
+\bibitem{mohamed_multicloud}
+A.~M.~Mohamed and H.~M.~Abdelsalam, ``A multicriteria optimization model for
+  cloud service provider selection in multicloud environments,''
+  \emph{Softw.\ Pract.\ Exper.}, vol.~50, no.~6, pp.~925--947, 2020.
 
 % ── 2021 ───────────────────────────────────────────────────────────────────
 \bibitem{erascu_deployment}
