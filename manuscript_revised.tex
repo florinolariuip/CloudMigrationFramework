@@ -72,14 +72,18 @@ comparison. \cmo does not consistently dominate on this objective, or on raw
 cost and latency, against a tuned genetic-algorithm baseline. \cmo's
 advantage instead lies in properties a single scalar score cannot capture: a
 deterministic, feasibility-guaranteed recommendation with a fully auditable
-decision trail, neither of which the baselines provide. A real-world Netflix
+decision trail; only the decision trail is unique to \cmo, since a
+deterministic greedy-cost baseline is also reproducible and feasible. An exhaustive
+enumeration of the Netflix search space (1\,594\,323 configurations) quantifies
+what the heuristic search gives up: it is not exact, and it recovers one of
+eight true Pareto-optimal points. A real-world Netflix
 streaming-architecture case study, built from public documentation and live
 multi-cloud pricing, confirms this trade-off and shows \cmo consistently
 satisfying provider-diversity constraints that the genetic-algorithm
 baseline only meets intermittently. Overall, results indicate that a
 constraint-centric hybrid pipeline trades a small, data-dependent gap in raw
-optimisation quality for substantially improved determinism, feasibility
-guarantees, and transparency, making it particularly suitable for regulated
+optimisation quality for substantially improved transparency and an auditable decision trail,
+with determinism and feasibility of returned solutions, making it particularly suitable for regulated
 and risk-sensitive migration contexts where a decision must be justified,
 not just computed.}
 
@@ -182,7 +186,9 @@ further demonstrates generalisability.
 \label{sec:related}
 
 Cloud service selection and migration support has been widely studied, often
-from the perspective of MCDA or metaheuristic optimisation. Many approaches
+from the perspective of MCDA or metaheuristic optimisation; Jamshidi et
+al.~\cite{jamshidi_review} provide a systematic review of the cloud migration
+research literature. Many approaches
 treat the problem as one of choosing among candidate services for a single
 application or workload, typically aggregating criteria such as cost,
 performance, availability, and security via weighted sums or outranking
@@ -222,7 +228,13 @@ of hard constraints and can integrate with optimisation criteria, using search
 strategies to exclude infeasible or dominated regions of the space. Applied to
 cloud computing, CSP and related exact methods have been used for SLA-aware
 resource allocation, workflow placement, and data centre
-management~\cite{sharma_sla,fersman_csp}. Many such systems target
+management~\cite{sharma_sla,fersman_csp}. Closest to our setting, Er\c{a}\c{s}cu et
+al.~\cite{erascu_deployment} compute provably optimal deployments of
+component-based applications in the cloud with optimization modulo theory and
+mathematical programming; such exact solvers are complete but do not produce
+rule traces or multi-criteria explanations, and the exhaustive enumeration in
+Section~\ref{sec:netflix_exact} plays the same exact-baseline role on a small
+instance. Many such systems target
 single-provider or homogeneous environments. They do not always combine CSP with
 explainable rule systems or MCDA-like preference layers.
 
@@ -422,6 +434,10 @@ heuristic construction and bounded sampling rather than exhaustive search, so
 \emph{feasibility of returned solutions is guaranteed but completeness of the
 feasible set or Pareto frontier is not}: there may exist feasible or
 non-dominated configurations that the engine does not enumerate.
+Section~\ref{sec:netflix_exact} quantifies this loss on the 13-component
+Netflix scenario, which is small enough to be enumerated exhaustively
+($3^{13}=1\,594\,323$ configurations): there, \cmothree's heuristic frontier
+recovers one of the eight true Pareto-optimal points.
 
 \subsection{Expert Rule System}
 \label{sec:expert}
@@ -990,9 +1006,9 @@ advantage outweighs its cost penalty here. We report this honestly rather
 than selectively: \cmo's case does not rest on winning this scalarisation on
 every pricing snapshot -- indeed, which method tops it changes with the
 snapshot, as Section~\ref{sec:mcdasensitivity} and
-Section~\ref{sec:threats} discuss -- but on the guarantees discussed in
-Section~\ref{sec:multirun} that no baseline provides regardless of how
-prices move.
+Section~\ref{sec:threats} discuss -- but on the decision trail discussed in
+Section~\ref{sec:multirun}, which no baseline provides regardless of how
+prices move (determinism and feasibility are shared with the greedy baselines).
 
 Table~\ref{tab:mcda-baselines} reports the six-dimensional MCDA score for
 every method's actual returned solution on the eighteen-component scenario,
@@ -1103,8 +1119,12 @@ To make the optimisation pipeline more concrete, we report one representative
 \cmothree run on the 18-component architecture. The CSP phase considers a
 theoretical search space of 258\,280\,326 possible configurations; under the
 configured budget, latency, and provider constraints, it identifies 39
-feasible solutions. This corresponds to a pruning rate that is effectively
-100\%, confirming that the vast majority of combinations are infeasible.
+feasible solutions among the bounded set of candidate configurations that the
+heuristic engine generates and evaluates (it does not enumerate the full
+space). This ratio is therefore a property of that candidate set and not a
+measured pruning rate of the whole space; on the smaller Netflix scenario, where
+the whole space can be enumerated, 77.8\% of all configurations turn out to be
+feasible (Section~\ref{sec:netflix_exact}).
 
 All 39 feasible solutions satisfy the hard constraints. In the second phase,
 the expert system assigns each a normalised score on a 0--1 scale incorporating
@@ -1274,13 +1294,17 @@ impact of the latency modelling choice on the optimizer's output.
 
 \textbf{Search space.}
 The theoretical configuration space is $3^{13} = \mathbf{1\,594\,323}$
-combinations (since each of the 13 components has three provider options). Under
-the configured constraints the heuristic CSP engine identifies a compact feasible
-set as summarised below.
+combinations (since each of the 13 components has three provider options). The
+heuristic CSP engine does not enumerate this space: it evaluates a bounded set of
+50~candidate configurations (strategic picks, single-provider picks, and random
+samples) and keeps those that satisfy the constraints. The exact feasible set and
+exact Pareto frontier, obtained by exhaustive enumeration, are reported in
+Section~\ref{sec:netflix_exact}.
 
 \textbf{CMOv3 results (avg\_latency model).}
 Under the live pricing snapshot of 17~December~2026, the CSP engine
-identified 36 feasible solutions. The Pareto frontier over cost and latency
+identified 36 feasible solutions among the 50 candidate configurations it
+evaluates. The Pareto frontier over cost and latency
 comprises two non-dominated solutions, ranging from \$630.50/15.62\,ms (lowest
 cost, which also happens to be the balanced choice under this snapshot) to
 \$693.30/10.38\,ms (lowest latency). Table~\ref{tab:netflix_pareto}
@@ -1314,6 +1338,58 @@ function of current prices, not a fixed guarantee, and Section~\ref{sec:threats}
 discusses this directly. This solution's six-dimension MCDA score, computed
 with the same weights and normalisation pool used throughout this paper, is
 0.7677 (Section~\ref{sec:netflix_discussion}).
+
+\textbf{Exact baseline by exhaustive enumeration.}
+\label{sec:netflix_exact}
+Because the 13-component scenario has only $3^{13}=1\,594\,323$ configurations,
+it can be enumerated in full, which provides the exact baseline that a
+heuristic evaluation requires. We enumerated every configuration with the same
+pricing snapshot (17~December~2026), the same cost function (plain sum of
+per-service prices plus data-transfer cost, no surcharge), the same
+average-latency model, and the same constraints as \cmothree (budget
+\$5\,000, latency $\le$100\,ms, at most three providers, dependency checks); the script
+(\texttt{experiments/netflix\_exhaustive\_oracle.py}) runs in about 43\,s on a
+single core. Of the 1\,594\,323 configurations, 1\,240\,029 (77.8\%) are feasible,
+so the 36 feasible solutions reported above are 36 of the 50 candidates the
+heuristic evaluated, not a property of the whole space. The exact cost-minimal
+configuration costs \$604.50 at 20.77\,ms with three providers, whereas
+\cmothree's minimum-cost solution (\$630.50) is 4.30\% more expensive and is
+dominated by an exact frontier point (\$629.73 at 14.69\,ms). The exact
+cost--latency Pareto frontier has eight points
+(Table~\ref{tab:netflix_exact}); \cmothree's two-point frontier contains only one
+of them, the all-AWS minimum-latency point (\$693.30, 10.38\,ms). Of ten GA runs on the same scenario,
+seven end on exact frontier points (\$608.50/20.38\,ms three times and
+\$633.73/14.31\,ms four times) and three on a dominated point
+(\$631.50/15.54\,ms); none reaches the exact minimum cost of \$604.50. The
+heuristic pipeline therefore returns feasible and explainable but not
+optimal or complete results, as stated in Section~\ref{sec:csp}; an
+exact enumeration is the right tool whenever the space is small enough.
+
+\begin{table}[htbp]
+\caption{Exact cost--latency Pareto frontier of the Netflix scenario
+(average-latency model, exhaustive enumeration of $3^{13}$ configurations).
+The last column marks whether the point is in \cmothree's heuristic frontier.}
+\label{tab:netflix_exact}
+\centering
+\begin{tabular}{rrrc}
+\toprule
+Cost (\$/month) & Latency (ms) & Providers & In \cmothree frontier \\
+\midrule
+604.50 & 20.77 & 3 & no \\
+608.50 & 20.38 & 3 & no \\
+613.50 & 20.31 & 3 & no \\
+629.73 & 14.69 & 2 & no \\
+633.73 & 14.31 & 2 & no \\
+656.73 & 14.15 & 2 & no \\
+681.30 & 14.08 & 2 & no \\
+693.30 & 10.38 & 1 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The exhaustive enumeration was performed for the average-latency model only.
+The critical-path (\cmofour) variant uses a different architecture model, so we
+do not claim an exact baseline for it.
 
 \textbf{CMOv4 results (graph\_latency / critical-path model).}
 \cmofour maps the component dependency graph onto a directed acyclic graph (DAG)
@@ -1469,7 +1545,10 @@ modest but concrete benefits. \cmo surfaces this trade-off explicitly and
 quantifiably rather than resolving it unilaterally; under this snapshot the
 two Pareto points are close enough on both dimensions that the choice between
 them is primarily a matter of risk tolerance rather than a clear win for
-either.
+either. These two points are the heuristic engine's frontier: the exhaustive
+enumeration of Section~\ref{sec:netflix_exact} shows that the \$630.50 point is
+itself dominated by cheaper and faster configurations on the exact frontier, so
+the figures above describe what the pipeline returns and not the true optimum.
 
 \textbf{Dependency-aware latency modelling produces more actionable results.}
 \cmofour's critical-path analysis estimates a lower end-to-end
@@ -1689,6 +1768,16 @@ and~\ref{sec:discussion}), which do not depend on which prices happen to be
 cheapest on a given day. Network latencies also vary with traffic patterns,
 routing changes, and infrastructure evolution, compounding this effect.
 
+A further threat is the incompleteness of the heuristic search. For the
+13-component Netflix scenario we compared the pipeline against an exhaustive
+enumeration (Section~\ref{sec:netflix_exact}): the heuristic engine evaluates only
+50 candidate configurations, returns a minimum-cost solution 4.30\% above the true
+optimum, and recovers one of the eight exact Pareto-optimal points. We were able to
+run this exact comparison only for the average-latency model on the 13-component
+scenario; for the 18-component scenario ($2.6\times10^{8}$ configurations) and for the
+critical-path model we have no exact baseline, so the optimality gap there is
+unknown.
+
 Third, the search strategies within the CSP engine and the hyperparameters of
 GA were chosen pragmatically rather than systematically optimised. Different choices could improve or degrade performance. For instance,
 GA might find even better cost--latency combinations with alternative crossover
@@ -1787,8 +1876,9 @@ mean MCDA score in several of the weight profiles tested
 baselines is strict feasibility discipline: every returned solution
 provably satisfies the stated budget, latency, and provider-count
 constraints, together with richer explanatory evidence (constraint proofs,
-rule traces, and decision-path artefacts) that the stochastic baselines do not
-produce. Statistical analysis over 30~independent runs confirmed that
+rule traces, and decision-path artefacts) that none of the baselines produce (the
+deterministic greedy baselines are also reproducible and feasible, so the decision
+trail is the property that is unique to \cmo). Statistical analysis over 30~independent runs confirmed that
 \cmofour's cost and runtime are deterministic and exactly reproducible across
 seeds ($\sigma=0$), whereas all stochastic baselines exhibit run-to-run
 variance (Table~\ref{tab:stats}); this determinism, not superior optimisation
@@ -1801,8 +1891,10 @@ rather than a validation of superiority over other methods.
 
 The results also highlight three practical strengths that matter for deployment
 governance. First, the constraint layer scales effectively: very large
-combinatorial spaces are reduced to a compact feasible set, making optimisation
-tractable while preserving feasibility guarantees. Second, the explainability
+combinatorial spaces are reduced to a bounded set of candidate configurations
+that are checked against the hard constraints, making optimisation tractable
+while preserving feasibility of every returned solution, although not
+completeness or optimality (Section~\ref{sec:netflix_exact}). Second, the explainability
 outputs are operationally useful rather than decorative; they provide auditable
 evidence that can be inspected by architects, managers, and compliance
 stakeholders. Third, the experimental workflow is reproducible through explicit
@@ -1895,7 +1987,7 @@ only and do not necessarily reflect those of the European Union. Neither the
 European Union nor the granting authority can be held responsible for them.
 
 % =========================================================================
-\begin{thebibliography}{44}
+\begin{thebibliography}{46}
 
 % ── 1980s ──────────────────────────────────────────────────────────────────
 \bibitem{saaty_ahp}
@@ -2022,6 +2114,11 @@ Z.~Wu, X.~Liu, Z.~Ni, D.~Yuan, and Y.~Yang, ``A market-oriented hierarchical
   scheduling strategy in cloud workflow systems,'' \emph{J.\ Supercomput.},
   vol.~63, pp.~256--293, 2013.
 
+\bibitem{jamshidi_review}
+P.~Jamshidi, A.~Ahmad, and C.~Pahl, ``Cloud migration research: A systematic
+  review,'' \emph{IEEE Trans.\ Cloud Comput.}, vol.~1, no.~2, pp.~142--157,
+  2013.
+
 % ── 2014 ───────────────────────────────────────────────────────────────────
 \bibitem{han_multicriteria}
 M.~Whaiduzzaman, A.~Gani, N.~B.~Anuar, M.~Shiraz, M.~N.~Haque, and
@@ -2135,6 +2232,14 @@ F.~Olariu, ``CloudMigrationFramework: CSP--Expert--Pareto multi-cloud migration
   2026. [Online]. Available:
   \url{https://github.com/florinolariuip/CloudMigrationFramework/tree/CMO_Netflix}.
   Accessed: Dec.~17, 2026.
+
+
+% ── 2021 ───────────────────────────────────────────────────────────────────
+\bibitem{erascu_deployment}
+M.~Er\c{a}\c{s}cu, F.~Micota, and D.~Zaharie, ``Scalable optimal deployment in
+  the cloud of component-based applications using optimization modulo theory,
+  mathematical programming and symmetry breaking,'' \emph{J.\ Log.\ Algebr.\
+  Methods Program.}, vol.~121, art.\ no.~100664, 2021.
 
 \end{thebibliography}
 
