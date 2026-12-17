@@ -315,11 +315,16 @@ def _filter_feasible_solutions(
         cost = calculate_total_cost(conf, workload_profile)
         perf = calculate_performance(conf, metric)
         providers = count_providers(conf)
-        complexity_penalty = max(0, (providers - 1) * 0.05) * cost
-        adjusted_cost = cost + complexity_penalty
+        # NOTE: an undisclosed per-provider "complexity penalty" (+5% of cost
+        # per extra provider) used to be added here, inflating CMO's reported
+        # cost relative to every baseline, which computes cost as a plain sum
+        # (see baseline_comparison.py). It was never applied symmetrically and
+        # was never described in the manuscript. Removed so CMO's reported
+        # cost is computed identically to the baselines (plain sum, no
+        # surcharge) for a fair, like-for-like comparison.
 
         if (
-            adjusted_cost <= constraints.maxBudget
+            cost <= constraints.maxBudget
             and perf <= constraints.maxLatency
             and providers <= constraints.maxProviders
             and check_dependencies(conf)
@@ -327,7 +332,7 @@ def _filter_feasible_solutions(
             solutions.append(
                 Solution(
                     configuration=conf,
-                    cost=adjusted_cost,
+                    cost=cost,
                     latency=perf,
                     providers=providers,
                     providerDistribution=provider_distribution(conf),

@@ -12,35 +12,35 @@
       "prioritizePerformance": false
     }
   },
-  "total_runtime_ms": 36642.3,
+  "total_runtime_ms": 41.9,
   "feasible_count": null,
   "pareto_size": 0,
   "pareto_metrics": {},
   "top_solution": {
     "configuration": {
-      "api_gateway": "GCP API Gateway",
+      "application_server": "GCP Compute Engine",
+      "database": "AWS RDS",
       "event_streaming": "Azure Event Hubs",
-      "cdn": "Azure CDN",
-      "storage": "GCP Cloud Storage",
-      "cache": "GCP Memorystore",
-      "nosql_database": "AWS DynamoDB",
+      "storage": "Azure Storage",
       "monitoring": "GCP Cloud Monitoring",
-      "identity_management": "GCP IAM",
-      "containers": "Azure AKS",
-      "application_server": "Azure VM",
-      "database": "Azure SQL",
-      "load_balancer": "AWS ALB",
-      "analytics": "GCP BigQuery"
+      "containers": "AWS EKS",
+      "analytics": "AWS QuickSight",
+      "api_gateway": "Azure API Management",
+      "identity_management": "AWS IAM",
+      "load_balancer": "GCP Load Balancer",
+      "cdn": "GCP Cloud CDN",
+      "cache": "Azure Cache",
+      "nosql_database": "Azure Cosmos DB"
     },
-    "cost": 421.09,
-    "latency": 10.615384615384615,
+    "cost": 685.5400000000001,
+    "latency": 10.461538461538462,
     "providers": 3,
     "providerDistribution": {
-      "GCP": 6,
-      "Azure": 5,
-      "AWS": 2
+      "GCP": 4,
+      "AWS": 4,
+      "Azure": 5
     },
-    "score": 90.4814076923077,
+    "score": 87.91383076923077,
     "raw_score": null,
     "evaluationLog": null,
     "constraintProof": null,

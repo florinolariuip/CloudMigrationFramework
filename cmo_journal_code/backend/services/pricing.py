@@ -1503,33 +1503,62 @@ class ServiceDataCache:
             return 90.0
     
     def _fetch_aws_lambda_api(self) -> float:
-        """Fetch live AWS Lambda pricing via API"""
+        """Fetch live AWS Lambda pricing via API.
+
+        FIX: the previous version matched any SKU whose 'group' attribute
+        merely *contained* "Request" or "Duration" and kept overwriting
+        request_price/compute_price with the LAST match found, with no
+        filter on architecture (x86 vs ARM), tier (standard vs provisioned
+        concurrency / SnapStart), or unit. That picked up an unrelated,
+        much more expensive SKU and produced a monthly estimate of
+        $18,500 instead of the real ~$5-10/month for this workload's usage
+        profile. This version requires an EXACT group match for the
+        standard x86, pay-as-you-go tiers and takes the FIRST valid match
+        (same pattern as extract_ec2_price/extract_rds_price above),
+        falling back to the documented static price (7.0) if no exact
+        match is found or the result fails the price sanity check.
+        """
         try:
             url = "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/index.json"
             resp = requests.get(url, timeout=8)
             if resp.status_code == 200:
                 data = resp.json()
-                request_price = 0
-                compute_price = 0
-                
+                request_price = 0.0
+                compute_price = 0.0
+
                 for sku, product in data.get('products', {}).items():
                     attrs = product.get('attributes', {})
-                    if 'US East (N. Virginia)' in attrs.get('location', ''):
-                        if 'Request' in attrs.get('group', ''):
-                            terms = data.get('terms', {}).get('OnDemand', {}).get(sku, {})
-                            for term in terms.values():
-                                for pd in term.get('priceDimensions', {}).values():
-                                    request_price = float(pd.get('pricePerUnit', {}).get('USD', 0))
-                        elif 'Duration' in attrs.get('group', ''):
-                            terms = data.get('terms', {}).get('OnDemand', {}).get(sku, {})
-                            for term in terms.values():
-                                for pd in term.get('priceDimensions', {}).values():
-                                    compute_price = float(pd.get('pricePerUnit', {}).get('USD', 0))
-                
+                    if 'US East (N. Virginia)' not in attrs.get('location', ''):
+                        continue
+                    group = attrs.get('group', '')
+                    if request_price == 0 and group == 'AWS-Lambda-Requests':
+                        terms = data.get('terms', {}).get('OnDemand', {}).get(sku, {})
+                        for term in terms.values():
+                            for pd in term.get('priceDimensions', {}).values():
+                                p = float(pd.get('pricePerUnit', {}).get('USD', 0))
+                                if p > 0:
+                                    request_price = p
+                                    break
+                    elif compute_price == 0 and group == 'AWS-Lambda-Duration':
+                        terms = data.get('terms', {}).get('OnDemand', {}).get(sku, {})
+                        for term in terms.values():
+                            for pd in term.get('priceDimensions', {}).values():
+                                p = float(pd.get('pricePerUnit', {}).get('USD', 0))
+                                if p > 0:
+                                    compute_price = p
+                                    break
+
                 if request_price > 0 or compute_price > 0:
                     requests_cost = request_price * 1  # 1M requests
                     duration_cost = compute_price * 100000  # 100K GB-seconds
-                    return round(requests_cost + duration_cost, 2)
+                    estimate = round(requests_cost + duration_cost, 2)
+                    # Defense-in-depth: a correct standard-tier estimate for
+                    # this usage profile should be in the single/low-double
+                    # digit dollar range; anything wildly outside that means
+                    # we still matched the wrong SKU, so fall back rather
+                    # than trust it.
+                    if 1.0 <= estimate <= 50.0:
+                        return estimate
             return 7.0
         except Exception:
             return 7.0
@@ -1982,34 +2011,64 @@ class ServiceDataCache:
                 "GCP Firestore": 180,
             }
 
-    def price_sanity_check(self, service_costs: Dict[str, float]) -> Dict[str, Any]:
-        """Validate prices are within reasonable ranges"""
+    def price_sanity_check(self, service_costs: Dict[str, float], enforce: bool = True) -> Dict[str, Any]:
+        """Validate prices are within reasonable ranges.
+
+        Ranges are derived from the team's own documented "realistic" static
+        baseline (get_fallback_data()), as a +/-50%/+100% band around each
+        known-good figure, rather than a hand-picked subset covering only a
+        few services. This caught, for example, a live AWS Lambda fetch that
+        returned $18,500/month (vs. an expected $3.50-$14 band) due to a SKU
+        mis-match in the extraction code, and several Azure services (API
+        Management, Service Bus, CDN, Key Vault) whose live fetch picked the
+        cheapest matching consumption meter (e.g. $0.01-$0.03/month) instead
+        of a realistic production-tier monthly cost.
+
+        If enforce=True (default), any price outside its expected range is
+        replaced with the static fallback value for that service and flagged
+        as "CORRECTED" rather than silently trusted -- this is the fix for
+        the previous behavior, where price_sanity_check only logged a
+        warning but the out-of-range value still flowed through to every
+        downstream cost calculation.
+        """
+        baseline = self.get_fallback_data()["costs"]
         expected_ranges = {
-            "AWS EC2": (20, 100), "AWS RDS": (40, 80), "AWS S3": (15, 35),
-            "Azure VM": (50, 90), "Azure SQL": (60, 100), "Azure Storage": (20, 40),
-            "GCP Compute Engine": (50, 90), "GCP SQL": (70, 110), "GCP BigQuery": (50, 100),
-            "AWS Lambda": (5, 15), "Azure Functions": (5, 15), "GCP Functions": (5, 15),
-            "AWS ElastiCache": (40, 80), "Azure Cache": (45, 85), "GCP Memorystore": (30, 60),
-            "Azure CDN": (80, 120), "Azure Service Bus": (5, 15), "Azure Event Hubs": (8, 20),
-            "Azure AKS": (150, 200), "Azure Synapse": (80, 120), "Azure IoT Hub": (40, 60)
+            service: (round(price * 0.5, 2), round(price * 2.0, 2))
+            for service, price in baseline.items()
+            if price > 0
         }
-        
+        # A couple of services are inherently cheap/free-tier; keep a wider
+        # absolute floor so legitimate near-zero prices aren't flagged.
+        expected_ranges.setdefault("AWS IAM", (0, 1))
+        expected_ranges.setdefault("Azure AD", (0, 1))
+        expected_ranges.setdefault("GCP IAM", (0, 1))
+
         alerts = []
         validated_count = 0
-        
+        corrected_costs = dict(service_costs)
+
         for service, price in service_costs.items():
             if service in expected_ranges:
                 min_price, max_price = expected_ranges[service]
                 if not (min_price <= price <= max_price):
-                    alerts.append(f"WARNING {service}: ${price:.2f} outside range ${min_price}-${max_price}")
+                    if enforce and service in baseline:
+                        alerts.append(
+                            f"CORRECTED {service}: ${price:.2f} outside range "
+                            f"${min_price}-${max_price} -> replaced with static "
+                            f"baseline ${baseline[service]:.2f}"
+                        )
+                        corrected_costs[service] = baseline[service]
+                    else:
+                        alerts.append(f"WARNING {service}: ${price:.2f} outside range ${min_price}-${max_price}")
                 else:
                     validated_count += 1
-        
+
         return {
             "alerts": alerts,
             "validated_services": validated_count,
             "total_checked": len([s for s in service_costs.keys() if s in expected_ranges]),
-            "validation_rate": round(validated_count / max(1, len([s for s in service_costs.keys() if s in expected_ranges])) * 100, 1)
+            "validation_rate": round(validated_count / max(1, len([s for s in service_costs.keys() if s in expected_ranges])) * 100, 1),
+            "corrected_costs": corrected_costs,
         }
 
     def _should_use_cached_fetch(self) -> bool:
@@ -2339,11 +2398,16 @@ class ServiceDataCache:
 
 
     def _run_price_sanity_check(self, service_costs: Dict[str, float]) -> Dict[str, Any]:
-        """Run and log the price sanity check for current cost map."""
+        """Run the price sanity check and apply corrections for current cost map IN PLACE.
+
+        Mutates service_costs with any corrected values so callers that
+        hold a reference to the dict see the enforced, sane prices rather
+        than the raw (possibly broken) fetched ones.
+        """
         sanity_check = self.price_sanity_check(service_costs)
         if sanity_check["alerts"]:
             print(f"[PRICE VALIDATION] {len(sanity_check['alerts'])} price alerts:")
-            for alert in sanity_check["alerts"][:3]:  # Show first 3 alerts
+            for alert in sanity_check["alerts"]:
                 try:
                     print(f"  {alert}")
                 except UnicodeEncodeError:
@@ -2352,6 +2416,9 @@ class ServiceDataCache:
             f"[PRICE VALIDATION] {sanity_check['validation_rate']}% of prices validated "
             f"({sanity_check['validated_services']}/{sanity_check['total_checked']})"
         )
+        corrected = sanity_check.get("corrected_costs")
+        if corrected is not None:
+            service_costs.update(corrected)
         return sanity_check
 
 
