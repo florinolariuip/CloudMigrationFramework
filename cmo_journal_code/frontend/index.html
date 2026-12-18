@@ -1646,7 +1646,7 @@
                       </div>
                       <div className="bg-white/10 rounded-lg p-4">
                         <div className="text-cyan-300 text-sm mb-1">Coverage Rate</div>
-                        <div className="text-2xl font-bold text-white">{results.paretoFrontier.metrics.coverage_rate}%</div>
+                        <div className="text-2xl font-bold text-white">{Number(results.paretoFrontier.metrics.coverage_rate).toFixed(1)}%</div>
                         <div className="text-cyan-400 text-xs mt-1">Of feasible space</div>
                       </div>
                     </div>
@@ -1658,7 +1658,7 @@
                         {results.paretoFrontier.extremeSolutions.minCost && (
                           <div className="bg-green-500/20 rounded-lg p-4 border border-green-500/40">
                             <div className="text-green-300 text-sm mb-2">💰 Minimum Cost</div>
-                            <div className="text-2xl font-bold text-white">\${results.paretoFrontier.extremeSolutions.minCost.cost.toFixed(2)}</div>
+                            <div className="text-2xl font-bold text-white">${results.paretoFrontier.extremeSolutions.minCost.cost.toFixed(2)}</div>
                             <div className="text-green-300 text-xs mt-1">Latency: {results.paretoFrontier.extremeSolutions.minCost.latency.toFixed(1)}ms</div>
                           </div>
                         )}
@@ -1666,13 +1666,13 @@
                           <div className="bg-blue-500/20 rounded-lg p-4 border border-blue-500/40">
                             <div className="text-blue-300 text-sm mb-2">⚡ Minimum Latency</div>
                             <div className="text-2xl font-bold text-white">{results.paretoFrontier.extremeSolutions.minLatency.latency.toFixed(1)}ms</div>
-                            <div className="text-blue-300 text-xs mt-1">Cost: \${results.paretoFrontier.extremeSolutions.minLatency.cost.toFixed(2)}</div>
+                            <div className="text-blue-300 text-xs mt-1">Cost: ${results.paretoFrontier.extremeSolutions.minLatency.cost.toFixed(2)}</div>
                           </div>
                         )}
                         {results.paretoFrontier.extremeSolutions.balanced && (
                           <div className="bg-purple-500/20 rounded-lg p-4 border border-purple-500/40">
                             <div className="text-purple-300 text-sm mb-2">⚖️ Balanced</div>
-                            <div className="text-xl font-bold text-white">\${results.paretoFrontier.extremeSolutions.balanced.cost.toFixed(2)}</div>
+                            <div className="text-xl font-bold text-white">${results.paretoFrontier.extremeSolutions.balanced.cost.toFixed(2)}</div>
                             <div className="text-purple-300 text-xs mt-1">Latency: {results.paretoFrontier.extremeSolutions.balanced.latency.toFixed(1)}ms</div>
                           </div>
                         )}
@@ -2357,7 +2357,7 @@
                     🔍 Decision Explainability & Transparency
                   </h2>
                   <p className="text-green-200 text-sm">
-                    Complete audit trail showing how the CSP+Expert System reached its decision with mathematical guarantees and rule-based reasoning
+                    Audit trail showing how the CSP+Expert System reached its decision: constraint checks on the returned solution and rule-based reasoning
                   </p>
                 </div>
 
@@ -2593,13 +2593,13 @@
         <div className="bg-gradient-to-r from-blue-800/40 to-purple-800/40 backdrop-blur-md rounded-xl p-6 border border-purple-500/30">
           <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
             <span>🎓</span>
-            <span>Academic Interpretation & Explanation Accuracy</span>
+            <span>Result Interpretation & Consistency Checks</span>
           </h2>
           <div className="grid md:grid-cols-4 gap-4 mb-6">
             <div className="bg-white/5 rounded-lg p-4 border border-blue-500/30">
               <div className="text-blue-300 text-xs mb-1">Search Space Reduction</div>
               <div className="text-lg font-bold text-white">{metrics.search_space_size.toLocaleString()} → {metrics.feasible_space_size}</div>
-              <div className="text-blue-300 text-xs mt-1">Pruning: {metrics.pruning_efficiency}%</div>
+              <div className="text-blue-300 text-xs mt-1">Feasible: {metrics.feasible_space_size} sampled candidates</div>
             </div>
             <div className="bg-white/5 rounded-lg p-4 border border-cyan-500/30">
               <div className="text-cyan-300 text-xs mb-1">Timing Breakdown</div>
@@ -2609,12 +2609,12 @@
             <div className="bg-white/5 rounded-lg p-4 border border-green-500/30">
               <div className="text-green-300 text-xs mb-1">Frontier</div>
               <div className="text-lg font-bold text-white">{metrics.pareto_frontier_size} sol.</div>
-              <div className="text-green-300 text-[10px] mt-1">Coverage {pareto?.metrics.coverage_rate}% • HV {pareto?.metrics.hypervolume.toFixed(2)}</div>
+              <div className="text-green-300 text-[10px] mt-1">Coverage {Number(pareto?.metrics.coverage_rate).toFixed(1)}% • HV {pareto?.metrics.hypervolume.toFixed(2)}</div>
             </div>
             <div className="bg-white/5 rounded-lg p-4 border border-purple-500/30">
-              <div className="text-purple-300 text-xs mb-1">Explanation Accuracy</div>
-              <div className="text-lg font-bold text-white">{explanationAccuracy.toFixed(1)}%</div>
-              <div className="text-purple-300 text-[10px] mt-1">{accuracyLabel}</div>
+              <div className="text-purple-300 text-xs mb-1">Rule coverage</div>
+              <div className="text-lg font-bold text-white">{ruleCoverage === 'N/A' ? 'n/a' : ruleCoverage + '%'}</div>
+              <div className="text-purple-300 text-[10px] mt-1">{ruleCount} rules fired (descriptive, not a quality score)</div>
             </div>
           </div>
           <div className="space-y-3 text-sm text-blue-200">
@@ -2623,14 +2623,14 @@
             </p>
             {constraintsSatisfiedRatio !== null && (
               <p>
-                <strong>Constraint Satisfaction:</strong> {constraintsSatisfiedRatio.toFixed(1)}% of constraints satisfied (mathematical proof). This confirms CSP phase validity.
+                <strong>Constraint Satisfaction:</strong> {constraintsSatisfiedRatio.toFixed(1)}% of hard constraints satisfied by the returned solution (checked, not proved optimal).
               </p>
             )}
             <p>
               <strong>Rule Coverage:</strong> {ruleCount} rules fired{totalRulesDefined ? ` / ${totalRulesDefined} defined` : ''} ({ruleCoverage === 'N/A' ? 'coverage unknown' : `${ruleCoverage}% coverage`}). Higher coverage indicates deeper expert system engagement.
             </p>
             <p>
-              <strong>Reliability Proximity:</strong> {reliabilityAccuracy.toFixed(1)}% of observed max reliability, ensuring performance claims are near empirical upper bound.
+              <strong>Reliability Proximity:</strong> {reliabilityAccuracy.toFixed(1)}% of observed max reliability, relative to the best value among the evaluated candidates.
             </p>
             <p>
               <strong>Frontier Interpretation:</strong> Size {metrics.pareto_frontier_size} reflects dominance compression; limited trade-off points suggest either tight constraints or aligned objectives. To expand: relax budget/latency or switch CSP strategy.
@@ -2639,7 +2639,7 @@
               <strong>Economic Impact:</strong> Recommended cost ${top?.cost.toFixed(2)} vs max {results.statistics?.cost?.max.toFixed(2)} (Δ ${(results.statistics && top) ? (results.statistics.cost.max - top.cost).toFixed(0) : '—'}). Latency {top?.latency.toFixed(2)}ms with no cheaper + faster alternative → Pareto optimal confirmation.
             </p>
             <p>
-              <strong>Explainability Quality Metric:</strong> Accuracy combines score integrity, constraint satisfaction, and rule coverage. Values &gt;90% indicate publication-grade traceability.
+              <strong>Explainability Quality Metric:</strong> The checks above are internal consistency checks of one run; they are not a measured explainability score and not a user study.
             </p>
             <p>
               <strong>Replication Guidance:</strong> Persist pricing snapshot, seed_used, rule log, and configuration JSON to reproduce results across temporal pricing shifts.
@@ -2667,7 +2667,7 @@
             </div>
           </div>
           <div className="mt-4 bg-black/30 rounded p-3 border border-white/10 text-[11px] text-gray-300">
-            <strong>Accuracy Definition:</strong> Score integrity (exact reconstruction), constraint satisfaction ratio, and rule coverage fraction jointly form an Explanation Accuracy composite. Thresholds: ≥90% High, 75–89% Moderate, &lt;75% Review.
+            <strong>Note:</strong> Counts the checks that passed (score reconstruction, constraint satisfaction, rule coverage). No thresholds or accuracy claims are made.
           </div>
         </div>
       );
