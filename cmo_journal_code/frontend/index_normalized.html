@@ -29,12 +29,12 @@
           </svg>
         </div>
         <div class="ml-3 flex-1">
-          <h3 class="text-sm font-semibold text-green-400">🔄 Real-time Pricing Data</h3>
+          <h3 class="text-sm font-semibold text-green-400">💲 Pricing Data</h3>
           <p class="mt-1 text-sm text-gray-300">
-            All cloud service prices are fetched live from AWS, Azure, and GCP APIs to ensure accurate cost calculations and recommendations.
+            Prices come from the backend's service catalogue (live public pricing APIs where available, documented static prices otherwise). In the snapshot demo they are frozen at the capture date and are estimates, not current quotes.
           </p>
           <p class="mt-1 text-xs text-blue-300">
-            ℹ️ Prices are automatically updated with each analysis run. Last update: <span id="last-update-time">on page load</span>
+            ℹ️ Depending on how the backend is started, prices may be refreshed or frozen; check the pricing banner on the main dashboard for the snapshot date. <span id="last-update-time"></span>
           </p>
         </div>
       </div>
