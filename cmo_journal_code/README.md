@@ -31,7 +31,7 @@ exact numeric results.
 - **⚡ Sub-Second Performance**: Pre-warms pricing cache once (3-15s), then optimizes in <1s using static cache
 - **🔧 Flask-Compatible**: Thread-safe timeout using `threading.Timer` instead of `signal.alarm()`
 - **📈 Accurate Metrics**: Pareto metrics (hypervolume, spacing, coverage) with proper score handling
-- **🏆 Algorithm Champion**: CMOv4 outperforms all 5 baseline algorithms (GA, Greedy-Cost, Greedy-Latency, Random, Weighted Sum)
+- **Baseline comparison**: CMOv4 is compared with 5 baselines (GA, Greedy-Cost, Greedy-Latency, Random, Weighted Sum); measured results, including where a baseline is closer to the exact minimum cost, are in the manuscript and `experiments/results/`
 - **🔬 Expert System Integration**: CMOv4 now uses same 24 business rules as CMOv3 for consistent evaluation
 - **🎲 Enhanced Strategic Sampling**: Increased from 20 to 50 combinations (8 balanced, 37 random exploration)
 - **📈 Configurable Exhaustive Search**: Now returns up to 500 solutions (vs 50) for thorough research analysis
@@ -65,8 +65,8 @@ exact numeric results.
 - New /api/version endpoint exposes version and feature flags
 - Added instrumentation: feasible_pre_dedup, feasible_post_dedup, duplicates_removed, timing breakdowns
 - Deterministic ordering of feasible solutions (stable sorting) for reproducible results
-- Dynamic AcademicSummary card on the main dashboard (explanation accuracy)
-- New academic_tests.html page to batch experiments and aggregate explanation accuracy; CSV/JSON export
+- Dynamic AcademicSummary card on the main dashboard (consistency-check ratio)
+- New academic_tests.html page to batch experiments and aggregate the consistency-check ratio; CSV/JSON export
 - Normalized scoring page polish: fixed-decimal formatting for cost/latency
 
 ---
@@ -137,8 +137,8 @@ python -m http.server 8080
 - New /api/version endpoint exposes version and feature flags
 - Added instrumentation: feasible_pre_dedup, feasible_post_dedup, duplicates_removed, timing breakdowns
 - Deterministic ordering of feasible solutions (stable sorting) for reproducible tables
-- Dynamic AcademicSummary card on the main dashboard (explanation accuracy)
-- New academic_tests.html page to batch experiments and aggregate explanation accuracy; CSV/JSON export
+- Dynamic AcademicSummary card on the main dashboard (consistency-check ratio)
+- New academic_tests.html page to batch experiments and aggregate the consistency-check ratio; CSV/JSON export
 - Normalized scoring page polish: fixed-decimal formatting for cost/latency
 
 ### ✨ Version 3 Highlights
@@ -178,7 +178,7 @@ python -m http.server 8080
 #### 4. **Baseline Comparisons**
 - **6 Baseline Algorithms**: CMOv4 Pareto, Genetic Algorithm, Greedy-Cost, Greedy-Latency, Random, Weighted Sum
 - **Performance Metrics**: Solution quality, execution time, explainability scores
-- **Empirical Validation**: Demonstrates CMOv4's superiority through rigorous experimentation
+- **Empirical evaluation**: multi-seed experiments and exact dynamic-programming baselines (results in `experiments/results/`)
   - **4,300× faster** than Genetic Algorithm (0.03ms vs 128.99ms)
   - **457,000× faster** than Greedy Cost (0.03ms vs 13,716ms)
   - **24% cheaper** than GA while maintaining comparable latency
@@ -264,7 +264,7 @@ Note: Some previously referenced research docs are planned but not yet included 
 
 This system demonstrates:
 
-1. **Hybrid Approach Superiority**: Both CMOv3 and CMOv4 use the same CSP+Expert+Pareto pipeline
+1. **Hybrid approach**: Both CMOv3 and CMOv4 use the same CSP+Expert+Pareto pipeline
    - **Same 24 expert rules**: Ensures consistent business-aware evaluation
    - **Same strategic sampling**: 50 intelligent combinations for thorough coverage
    - **Same Pareto optimization**: Multi-objective frontier with accurate metrics
@@ -298,13 +298,13 @@ The system provides extensive metrics for research:
 - **Pareto Metrics (experiments)**: Hypervolume (quality), spacing (distribution), coverage rate (efficiency) computed in the experimental analysis over the Pareto fronts returned by the backend
 - **Comparison Data**: CMOv4 vs. 5 baselines across multiple dimensions
 - **Run Logs**: All optimization runs logged for empirical validation
-- **Explanation Accuracy**: Composite metric derived from score integrity, constraint proofs ratio, and rule coverage
+- **Consistency checks**: descriptive ratio of score integrity, satisfied constraints and rule coverage (not an explainability score)
 
 ### Strategic Sampling Approach
 
 CMOv4 uses a **strategic heuristic sampling** method that replaces naive random sampling with intelligent search strategies:
 
-**Rationale**: Instead of generating arbitrary random combinations (no theoretical justification), CMOv4 systematically explores the solution space using proven heuristics:
+**Rationale**: Instead of generating arbitrary random combinations (no theoretical justification), CMOv4 systematically explores the solution space using heuristics:
 
 1. **Extreme Solutions** (2 combinations)
    - Min-cost strategy: Selects cheapest service for each component
@@ -332,7 +332,7 @@ CMOv4 uses a **strategic heuristic sampling** method that replaces naive random 
 - ✅ Deterministic coverage of cost/latency extremes
 - ✅ Systematic provider diversity exploration
 - ✅ Balanced exploitation (heuristics) + exploration (random)
-- ✅ Consistent with CMOv3's proven constraint engine
+- ✅ Consistent with CMOv3's constraint engine
 - ✅ Defendable in academic publications
 
 **Performance**: Generates 20-50 feasible solutions in 0.5-1.0ms, then Pareto filtering yields 6-12 optimal trade-offs.
@@ -390,7 +390,7 @@ get_service_latency()    # Regional latency estimates
 - ✅ Multi-cloud comparison with actual costs
 - ✅ Fast optimization loops (no API delays)
 - ✅ Academic rigor (reproducible with documented fallbacks)
-- ✅ Production-ready (handles API failures gracefully)
+- ✅ Handles API failures with documented fallbacks
 
 ### Configuration
 
@@ -638,7 +638,7 @@ heroku rollback v123 -a migration-framework-c77589bc07d3
 - 📊 **Pareto Frontier**: Multiple trade-off options (4 solutions vs 1)
 - 🔧 **Thread-Safe**: Fixed signal.alarm issue with threading.Timer
 - 📈 **Real Metrics**: Hypervolume, spacing, coverage properly calculated
-- 🏆 **Benchmark Leader**: Outperforms all 5 baseline algorithms
+- Baseline comparison: see manuscript for measured results
 - 📦 **18 Components**: Added NoSQL, Event Streaming, IoT Platform
 - 🔢 **258M Combinations**: Handles enterprise-scale architectures
 
@@ -649,7 +649,7 @@ heroku rollback v123 -a migration-framework-c77589bc07d3
 - ✨ Multi-provider pricing display
 - ✨ Automatic port cleanup
 - ✨ Enhanced documentation viewer
-- ✨ Deterministic seeding, /api/version, explanation accuracy metrics
+- ✨ Deterministic seeding, /api/version, consistency-check metrics
 
 ### v2
 - Added Pareto frontier optimization
@@ -686,13 +686,13 @@ For research questions, refer to the academic papers and documentation.
 - GET `/api/version`
     - Returns: `{ version: string, has_seed_support: boolean, features: { explainability: boolean, pareto: boolean, seed: boolean } }`
 
-## 🧪 Academic Tests & Explanation Accuracy
+## 🧪 Academic Tests & Consistency Checks
 
 - Open `http://localhost:8080/academic_tests.html`
-- Configure experiment sizes and repeats, then run; per-run panels show `ExplAcc: % (Label)`
-- Summary table includes “Expl Accuracy (μ)”; an aggregated card reports mean±std and label counts
-- Export CSV/JSON includes explanation accuracy fields (`ExplAccMean`, `ExplAccStd`)
+- Configure experiment sizes and repeats, then run; per-run panels show the consistency-check ratio
+- Summary table includes the mean consistency-check ratio; an aggregated card reports mean±std
+- Export CSV/JSON includes consistency-check fields (`ExplAccMean`, `ExplAccStd`)
 
-Explanation Accuracy (frontend-computed):
+Consistency check (frontend-computed, descriptive):
 - Components: score integrity (reconstructed vs shown), constraints ratio (from constraintProof), rule coverage (when available)
-- Composite: average of available components → percent; labels: High (≥90%), Moderate (75–89%), Needs Review (<75%)
+- Composite: average of available components → percent. It is not an explainability measure and carries no quality labels

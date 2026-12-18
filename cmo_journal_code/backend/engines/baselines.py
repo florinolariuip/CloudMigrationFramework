@@ -9,8 +9,8 @@ This module implements 5 baseline algorithms to compare against the CSP + Expert
 5. Weighted Sum - Scalarization of multi-objective problem
 
 Each algorithm aims to find valid cloud configurations but uses different strategies.
-These baselines are critical for academic evaluation and demonstrating the superiority
-of the hybrid CSP + Expert System approach.
+These baselines are used for academic evaluation of the hybrid CSP + Expert System
+approach; outcomes are reported as measured.
 """
 
 from __future__ import annotations

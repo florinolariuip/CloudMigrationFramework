@@ -1468,7 +1468,7 @@ def compare_baselines():
     Academic Comparison Endpoint: Run all baseline algorithms and compare with CSP+Expert
     
     This endpoint runs 5 baseline algorithms alongside the CSP+Expert System approach
-    to provide empirical evidence of the hybrid method's superiority for journal paper.
+    to compare the hybrid method with simple baselines (results are reported as measured; no superiority is assumed).
     
     Enhanced to accept pre-computed CSP+Expert results with accurate timing.
     
