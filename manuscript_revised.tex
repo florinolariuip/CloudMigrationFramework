@@ -71,8 +71,8 @@ method's output on the same six-dimensional MCDA objective for a fair
 comparison. \cmo does not consistently dominate on this objective, or on raw
 cost and latency, against a tuned genetic-algorithm baseline. \cmo's
 advantage instead lies in properties a single scalar score cannot capture: a
-deterministic, feasibility-guaranteed recommendation with a fully auditable
-decision trail; only the decision trail is unique to \cmo, since a
+feasibility-guaranteed recommendation, stable across seeds in our experiments,
+with a fully auditable decision trail; only the decision trail is unique to \cmo, since a
 deterministic greedy-cost baseline is also reproducible and feasible. An exhaustive
 enumeration of the Netflix search space (1\,594\,323 configurations) and an
 exact dynamic-programming frontier for the eighteen-component scenario quantify
@@ -796,9 +796,9 @@ of feasible solutions and the Pareto-set size differ slightly between runs
 (Figures~\ref{fig:ui_pareto} and~\ref{fig:ui_decision} come from separate
 runs and therefore show different counts).
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\columnwidth]{figs/ui_pricing_banner.jpg}
+  \includegraphics[width=0.8\columnwidth]{figs/ui_pricing_banner.jpg}
   \caption{Interface header: provider sources and the date of the frozen pricing
   snapshot (17~December~2026) on which every displayed cost depends.}
   \label{fig:ui_banner}
@@ -810,9 +810,9 @@ required value, the actual value, and the margin
 (Figure~\ref{fig:ui_constraints}). This is a verification of the returned
 solution against the constraints, not a statement about optimality.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\columnwidth]{figs/ui_constraint_proof.jpg}
+  \includegraphics[width=0.8\columnwidth]{figs/ui_constraint_proof.jpg}
   \caption{Constraint check for the recommended solution (\$821.30/month,
   14.33\,ms, two providers) under the 17~December~2026 pricing snapshot.}
   \label{fig:ui_constraints}
@@ -823,9 +823,9 @@ output of each stage with its timing (Figure~\ref{fig:ui_decision}). The final
 step states explicitly that the search is heuristic and does not guarantee
 optimality.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\columnwidth]{figs/ui_decision_path.jpg}
+  \includegraphics[width=0.8\columnwidth]{figs/ui_decision_path.jpg}
   \caption{Final steps of the decision path (Pareto stage, expert ranking,
   recommendation), with per-stage timing.}
   \label{fig:ui_decision}
@@ -835,9 +835,9 @@ optimality.
 as a scatter plot and a list (Figure~\ref{fig:ui_pareto}), so the architect
 sees the trade-off rather than a single answer.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\columnwidth]{figs/ui_pareto_top.jpg}
+  \includegraphics[width=0.8\columnwidth]{figs/ui_pareto_top.jpg}
   \caption{Pareto view: non-dominated solutions, extreme solutions, and the
   cost--latency plot (snapshot of 17~December~2026).}
   \label{fig:ui_pareto}
@@ -852,11 +852,15 @@ behind the other Pareto point (\$826.30, 14.00\,ms, score 0.676); the interface
 reports this rather than hiding it. Reliability, security and scalability are
 constant across the candidates in this run, so the ranking is driven by cost,
 latency and vendor-risk. Because the CSP engine samples candidates at random,
-these figures vary between runs.
+these figures vary between runs. Note also that the interface recommends the
+balanced Pareto point (\$821.30, 14.33\,ms in the runs shown), whereas the
+evaluation tables of Section~\ref{sec:experiments} report the top-ranked
+solution (\$761.10, 20.50\,ms); the two are different points of the same
+frontier, not conflicting results.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\columnwidth]{figs/ui_mcda_explanation.jpg}
+  \includegraphics[width=0.8\columnwidth]{figs/ui_mcda_explanation.jpg}
   \caption{MCDA explanation of the recommended solution: rank among feasible
   candidates and per-criterion contributions (single run, pricing snapshot of
   17~December~2026).}
@@ -868,15 +872,15 @@ explanation artefacts each method emits (Figure~\ref{fig:ui_inventory};
 Table~\ref{tab:artefacts}). It is a yes/no inventory of what the implementation
 produces, not a measured explainability score.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\columnwidth]{figs/ui_artefact_inventory.jpg}
+  \includegraphics[width=0.8\columnwidth]{figs/ui_artefact_inventory.jpg}
   \caption{Inventory of explanation artefacts emitted by each method in this
   implementation.}
   \label{fig:ui_inventory}
 \end{figure}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{What an architect receives from each method in this implementation.
 Optimality is assessed against the exact dynamic-programming (DP) frontier of
@@ -903,9 +907,9 @@ them. The discriminating ranking is the normalised MCDA of
 Section~\ref{sec:mcda}, which is also available in the interface
 (Figure~\ref{fig:ui_norm}).
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\columnwidth]{figs/ui_normalized_ranking.jpg}
+  \includegraphics[width=0.8\columnwidth]{figs/ui_normalized_ranking.jpg}
   \caption{Normalised MCDA ranking of the Pareto solutions (pricing snapshot of
   17~December~2026).}
   \label{fig:ui_norm}
@@ -1001,8 +1005,8 @@ evaluation, Greedy-Latency attains the highest aggregate MCDA score and GA a
 marginally higher one than \cmofour. \cmo's
 advantage is therefore not a claim of superior optimisation quality; it is
 that \cmofour (i)~guarantees that the returned solution is feasible with
-respect to all hard constraints, (ii)~is fully deterministic given the
-architecture and constraint set, and (iii)~produces an auditable decision
+respect to all hard constraints, (ii)~returned the same top-ranked cost and latency in all thirty seeds
+of our experiment (the size of the Pareto set and the runtime still vary), and (iii)~produces an auditable decision
 trail (constraint proofs, rule traces, and decision paths) for every
 recommendation. Properties (i) and (ii) are shared with the deterministic
 greedy baselines (Greedy-Cost, Greedy-Latency and Weighted Sum are feasible in
@@ -1021,9 +1025,11 @@ pipeline achieves a mean cost of \$761.10 with zero variance and a mean
 latency of 20.50\,ms with zero variance: given the same architecture and
 constraint set, \cmofour always selects the same top-ranked configuration
 (by its internal CSP/expert-rule score; Section~\ref{sec:multirun}, first
-paragraph) regardless of the random seed, because the CSP engine's heuristic
-strategy is deterministic for the given inputs and the expert-rule scoring
-function is a deterministic map over the feasible set. Runtime is likewise
+paragraph) for every one of the thirty seeds. This is an observation about this
+scenario, not a general guarantee: the engine also samples candidates at
+random (Section~\ref{sec:threats}), and the legacy expert score saturates
+(Section~\ref{sec:ui}), so it does not by itself discriminate among feasible
+solutions. Runtime is likewise
 low and consistent, 119.41\,ms on average ($\pm$12.49\,ms, range
 88.62--156.98\,ms). The
 size of the non-dominated Pareto frontier returned alongside the top-ranked
@@ -1268,8 +1274,8 @@ Section~\ref{sec:threats}, ranked the methods differently: a fragility of scalar
 multi-criteria comparison under live pricing that we discuss further in
 Section~\ref{sec:discussion}. \cmofour's contribution is the guarantee that
 does \emph{not} depend on the pricing snapshot: every returned solution
-satisfies all hard constraints by construction, is reproducible bit-for-bit
-across seeds, and carries a full constraint-proof and rule-trace record,
+satisfies all hard constraints by construction, returned the same top-ranked cost and
+latency across all thirty seeds, and carries a full constraint-proof and rule-trace record,
 properties Table~\ref{tab:mcda-baselines} cannot show because they are not
 expressible as a single scalar score.
 
