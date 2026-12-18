@@ -258,7 +258,7 @@ This feature is part of the CMOv4 Cloud Migration Optimization system.
 
 ---
 
-**Status:** ✅ Production-Ready  
-**Test Coverage:** 100% (PDF generation tested)  
+**Status:** Research prototype  
+**Tests:** PDF generation is covered by tests; coverage was not measured  
 **Dependencies:** reportlab 4.4.5  
 **API Version:** v1.0

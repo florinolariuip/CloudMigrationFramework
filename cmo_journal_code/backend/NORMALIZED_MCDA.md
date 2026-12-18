@@ -553,5 +553,5 @@ For issues or questions about the Normalized MCDA interface:
 - Review normalization details panel
 
 **Version:** v42 (November 2025)  
-**Status:** Production-ready  
+**Status:** Research prototype  
 **License:** Research/Academic use

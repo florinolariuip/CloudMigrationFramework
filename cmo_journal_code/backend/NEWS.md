@@ -9,7 +9,7 @@
 
 ### ✨ NEW: Comprehensive PDF Reports (November 19, 2025)
 
-**Status:** ✅ **Production-Ready**
+**Status:** Implemented
 
 CMOv4 now generates professional PDF reports explaining why the best solution was selected!
 
@@ -64,7 +64,7 @@ We've implemented a robust test suite covering all core functionality:
   - ✓ Impossible constraints handled correctly (empty results)
 
 - **Solution Deduplication** (2/2 tests)
-  - ✓ Removes duplicate solutions (50% reduction in some cases)
+  - ✓ Removes duplicate solutions 
   - ✓ Preserves unique solutions correctly
 
 - **Pareto Frontier Optimization** (3/3 tests)
@@ -89,47 +89,22 @@ We've implemented a robust test suite covering all core functionality:
 
 ---
 
-#### **2. Sensitivity Analysis Validation**
-**Status:** ✅ **16 Experiments Completed**
+#### **2. Sensitivity Analysis (exploratory)**
+**Status:** 16 settings run once (`experiments/results/sensitivity_analysis_16runs.json`)
 
-Comprehensive parameter impact analysis across 4 dimensions:
+Counts come from the heuristic CSP engine, which samples candidates at random, so they vary between runs. Observed in the stored run:
 
-**🔹 Budget Sensitivity (5 levels tested)**
-- Budgets: $2,000 | $3,000 | $5,000 | $7,000 | $10,000
-- **Result:** Average 4.0 feasible solutions
-- **Finding:** Best solution remains consistent ($676.37) across budgets
-- **Execution Time:** ~460ms average
+- **Budget $2,000-$10,000:** no change (2 feasible, best $904.00 at 11.06 ms)
+- **Latency limit 8 / 10 / 12 / 15 / 20 ms:** 0 / 0 / 2 / 4 / 5 feasible
+- **Provider limit 1 / 2 / 3:** no change (2 feasible)
+- **Components 6 / 10 / 15:** 3 / 3 / 2 feasible
 
-**🔹 Latency Constraints (5 levels tested)**
-- Limits: 8ms | 10ms | 12ms | 15ms | 20ms
-- **Result:** Average 2.6 feasible solutions
-- **Finding:** Tight latency (<8ms) eliminates all solutions
-- **Execution Time:** ~5ms average
-
-**🔹 Provider Diversity (3 levels tested)**
-- Providers: 1 | 2 | 3
-- **Result:** 1 → 34 solutions (34× increase!)
-- **Finding:** Provider diversity has the LARGEST impact
-- **Execution Time:** ~22ms average
-
-**🔹 Component Count (3 scenarios tested)**
-- Components: 6 | 10 | 15
-- **Result:** Average 6.3 feasible solutions
-- **Finding:** Linear scaling in complexity
-- **Execution Time:** ~11ms average
-
-**Key Insights:**
-- 🎯 Provider diversity has 34× more impact than other parameters
-- ⚡ Tight latency constraints can eliminate feasibility entirely
-- 💰 Budget affects solution count but not best solution quality
-- 📊 System performs efficiently: 5-460ms depending on complexity
-
-**View Results:** `backend/results/sensitivity_analysis.json`
+In this run only the latency limit changed the feasible count. No timing or speed-up claim is made from it.
 
 ---
 
 #### **3. Instance Count Scaling (CMOv4)**
-**Status:** ✅ **Production-Ready**
+**Status:** Implemented
 
 **What Changed:**
 - CMOv4 now correctly scales costs by `instance_count` from component definitions
@@ -197,7 +172,7 @@ for service_name in solution.configuration.values():
 
 ### **October 2025**
 - ✅ **Budget-Relative Thresholds**: Cost penalties adapt to user budget (90% threshold)
-- ✅ **Pareto Deduplication**: 50% reduction in duplicate solutions
+- ✅ **Pareto Deduplication**: duplicate solutions are removed before Pareto analysis
 - ✅ **CMOv4 Pareto Visualization**: Interactive scatter plot with trade-offs
 
 ### **September 2025**
@@ -265,35 +240,15 @@ for service_name in solution.configuration.values():
 
 ---
 
-## 🏆 Research Validation Status
+## Research Validation Status
 
-**Status:** ✅ **Research-Ready Academic System**
+This is a research prototype. What has been checked:
 
-**Evidence of Quality:**
-1. **Validation**: 14/14 unit tests + 16-experiment sensitivity analysis
-2. **Performance**: 5-460ms execution time (median: 9ms)
-3. **Scientific Rigor**: Formal CSP + Expert System + Pareto MO approach
-4. **Real-World Data**: Live AWS/Azure/GCP pricing APIs
-5. **Explainability**: Full audit trail with constraint proofs and rule traces
-6. **Scalability**: Handles enterprise scenarios (15 components, 3 providers)
-
-
-**Research Framework Components:**
-- **Methodology**: Hybrid CSP + Expert System + Pareto approach
-- **Implementation**: CMOv3/v4 architecture, instance scaling
-- **Evaluation**: Unit test results, sensitivity analysis findings
-- **Results**: Performance metrics, Pareto frontier quality
-- **Analysis**: Parameter impact insights, limitations
-
-**Key Claims Validated:**
-- ✅ CSP correctly enforces constraints (3 tests)
-- ✅ Deduplication improves efficiency by 50%
-- ✅ Pareto frontier provides optimal trade-offs
-- ✅ Budget-relative thresholds adapt to user context
-- ✅ Instance scaling provides production-accurate costs
-- ✅ System performs efficiently (<100ms for most scenarios)
-- ✅ Provider diversity is the dominant parameter (34× impact)
-
+1. **Tests:** the backend suite (33 tests, 10 subtests) passes.
+2. **Sensitivity:** one exploratory 16-setting run (see above); counts vary between runs.
+3. **Exact baselines:** dynamic-programming frontiers for the 13- and 18-component scenarios are in `experiments/results/`; the pipeline's recommendation is 2.8% above the exact minimum cost on the 18-component scenario.
+4. **Explainability:** the implementation emits constraint checks, rule traces, decision paths and an MCDA explanation. No user study has been conducted, so no claim is made that they improve decisions.
+5. **Pricing:** public pricing APIs where reachable, documented static prices otherwise; the demo uses a frozen snapshot (17 Dec 2026), and costs are estimates.
 ---
 
 ## 🤝 Contributing

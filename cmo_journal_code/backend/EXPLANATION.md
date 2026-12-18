@@ -263,13 +263,8 @@ Use this to ensure the running environment supports seeding and matches the expe
   - Pareto phase: How frontier was calculated
   - Final selection: Why the top solution was chosen
 
-#### Explanation Accuracy (frontend‑computed)
-For academic reporting, the frontend computes an explanation accuracy score per run using:
-- Score integrity: reconstructed score from `evaluationLog` vs displayed score
-- Constraints ratio: proportion of satisfied constraints from `constraintProof`
-- Rule coverage: fraction of rule categories present when a `ruleSet` is available
-
-Composite accuracy = average of available components → percentage. Labels: High (≥90%), Moderate (75–89%), Needs Review (<75%). Aggregated stats and label counts are shown in `academic_tests.html` and included in CSV/JSON exports.
+#### Consistency checks (frontend-computed, descriptive)
+The frontend reports per-run consistency checks: score reconstruction from `evaluationLog` vs the displayed score, the proportion of satisfied constraints from `constraintProof`, and rule coverage when a `ruleSet` is available. These are descriptive checks of one run; they are not an explainability or interpretability score, and no thresholds or quality labels are claimed.
 
 ### 6. Baseline Comparisons
 The system compares CSP+Expert against 5 baseline algorithms:

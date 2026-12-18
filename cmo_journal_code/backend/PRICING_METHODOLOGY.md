@@ -7,7 +7,7 @@ This document explains how cloud pricing is fetched, calculated, and maintained 
 
 ## ✅ Current State: Dynamic Regional Pricing
 
-### **AWS Pricing** (85% Accurate)
+### **AWS Pricing** (accuracy not measured)
 **Method**: Regional pricing tables based on official AWS documentation (updated monthly)
 
 **Sources**:
@@ -37,7 +37,7 @@ ec2_prices = {
 
 ---
 
-### **Azure Pricing** (85% Accurate)
+### **Azure Pricing** (accuracy not measured)
 **Method**: Live API calls to Azure Retail Prices API
 
 **API Endpoint**: `https://prices.azure.com/api/retail/prices`
@@ -65,7 +65,7 @@ filter = "serviceName eq 'Virtual Machines' and " \
 
 ---
 
-### **GCP Pricing** (85% Accurate)
+### **GCP Pricing** (accuracy not measured)
 **Method**: Regional pricing tables based on official GCP documentation (updated monthly)
 
 **Sources**:
@@ -274,7 +274,7 @@ curl http://localhost:5055/api/benchmark?scenario=0 | jq '.pricing_sources'
 
 **For research papers and benchmarking**:
 - ✅ Cite pricing methodology: "Regional pricing data from AWS/GCP documentation (Nov 2025), Azure Retail API (real-time)"
-- ✅ Note accuracy: "85% accurate for cost comparisons, excludes volume discounts and reserved instances"
+- ✅ Note limits: costs are estimates under a dated snapshot; they exclude volume discounts and reserved instances, and their accuracy was not measured
 - ✅ Compare algorithms on: Cost differences, provider selection, latency trade-offs
 - ✅ Focus on: Relative performance (CMOv4 vs baselines), not absolute costs
 

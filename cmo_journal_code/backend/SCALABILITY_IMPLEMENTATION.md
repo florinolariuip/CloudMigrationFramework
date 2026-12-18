@@ -4,14 +4,14 @@
 
 This document describes the scalability implementation of the hybrid CSP+Expert System approach, including both CMOv3 (15 fixed components) and CMOv4 (flexible component selection) architectures.
 
-**Research Contribution**: Demonstrates that the hybrid approach scales to realistic enterprise architectures with **21M+ combinations** while maintaining sub-500ms performance, full explainability, and superior solution quality vs. baselines.
+**Research Contribution**: Demonstrates that the hybrid approach scales to realistic enterprise architectures with **21M+ combinations** with explanation artefacts. Measured results (timings, comparison with baselines, exact frontiers) are in the manuscript and `experiments/results/`; they do not show superior solution quality over all baselines.
 
 ---
 
 ## Current System Status (January 2026)
 
 - **Performance Optimized**: Fixed baseline algorithm freezes (genetic algorithm now <10s vs 40s+)
-- **Live Pricing**: Azure Retail API integration with 100% success rate
+- **Live Pricing**: Azure Retail API integration; falls back to documented static prices when an API is unreachable (the demo uses a frozen snapshot of 17 Dec 2026)
 - **CMOv4 Integration**: Component-based architecture with PDF report generation
 - **Timeout Protection**: 10-second limits with graceful error handling
 - **Zero Solutions Handling**: Intelligent suggestions when constraints too restrictive
@@ -30,8 +30,8 @@ This document describes the scalability implementation of the hybrid CSP+Expert 
 - **CMOv4**: Flexible component selection (5-15 components) with rich modeling
 - Demonstrates scalability across different architectural patterns
 - Maintains performance, solution quality, and explainability at enterprise scale
-- Shows superiority over 5 baseline algorithms with optimized performance
-- Validated through 30-run experiments with statistical significance testing
+- Compares against 5 baseline algorithms; results are mixed (see manuscript: GA is closer to the exact minimum cost)
+- 30-run experiments with statistical tests are reported in the manuscript
 
 ### Implementation Goals
 **CMOv3**: Fixed 15-component enterprise architecture (21,257,640 combinations)
@@ -371,11 +371,13 @@ def load_balancer_availability(self, cost):
 | Random Sample | 1-2s | 100 random | Variable | ⚠️ |
 | ML-Guided | 8-12s | Predicted best | Good | ✅ |
 
-**Recommended for 15 Components**: **Heuristic** (best speed/quality tradeoff)
+*Timings and quality labels in the table above are indicative design notes, not measurements.*
+
+**Recommended for 15 Components**: **Heuristic** (design choice; not benchmarked against the alternatives)
 
 ### 6.2 Pareto Frontier Analysis
 
-**Expected Results** (with 15 components):
+**Illustrative expectations, not measured** (the figures below are placeholders; measured frontiers are in the manuscript and `experiments/results/`):
 - Pareto frontier size: 15-25 solutions
 - Hypervolume indicator: 0.85-0.92
 - Extreme solutions:
@@ -385,24 +387,9 @@ def load_balancer_availability(self, cost):
 
 ### 6.3 Baseline Comparison
 
-**Algorithm Performance** (15 components, optimized):
+**Algorithm performance:** see the manuscript (multi-run table, 18 components, 30 seeds) and `experiments/results/`. An earlier table here with hand-written relative differences (e.g. "+8-12%", "<500ms") was not measured and has been removed.
 
-| Algorithm | Time | Cost vs CSP | Latency vs CSP | Explainability |
-|-----------|------|-------------|----------------|----------------|
-| CSP+Expert | <500ms | Baseline | Baseline | 100 |
-| Genetic Alg | <10s | +8-12% | +5-8% | 10 |
-| Random Search | <2s | +25-35% | +12-18% | 5 |
-| Greedy Cost | <1s | -5% | +20-30% | 20 |
-| Greedy Perf | <1s | +15-25% | -3% | 20 |
-| CMOv4 Hybrid | <200ms | Baseline | Baseline | 100 |
-
-**Key Findings**:
-- CSP+Expert maintains quality advantage at scale
-- Fixed baseline algorithm performance issues (genetic algorithm: 40s → <10s)
-- Expert rules add <0.1ms overhead even with 20+ rules
-- CMOv4 provides richer modeling with comparable performance
-- Explainability advantage increases with problem complexity
-- Live pricing integration maintains 100% API success rate
+**Key findings (measured):** the heuristic pipeline's recommendation is 2.8% above the exact minimum cost on the 18-component scenario; a tuned GA is closer on cost; the pipeline's distinguishing property is the auditable decision trail.
 
 ---
 
@@ -413,13 +400,13 @@ def load_balancer_availability(self, cost):
 **Contribution**: Hybrid CSP+Expert cloud migration optimizer with dual architecture support (CMOv3 + CMOv4) demonstrating enterprise scalability.
 
 **Evidence**:
-- ✅ CMOv3: Handles 15 components (21M+ combinations) in <500ms
+- CMOv3: handles 15 components (21M+ combinations); see the manuscript for measured runtimes
 - ✅ CMOv4: Flexible component selection with rich modeling
 - ✅ Fixed baseline algorithm performance (no more 40s+ freezes)
-- ✅ Live pricing integration with 100% API success rate
+- Pricing integration with documented fallbacks
 - ✅ Produces high-quality Pareto frontiers with timeout protection
 - ✅ Preserves full explainability at scale
-- ✅ Outperforms baseline algorithms in cost, latency, transparency
+- Compared with baseline algorithms; it does not consistently outperform them on cost or latency (see manuscript)
 
 ### 7.2 Realistic Enterprise Architecture
 
@@ -626,10 +613,10 @@ def benchmark_scalability():
 
 **Scalability Achievement**: Successfully implemented dual-architecture cloud migration optimizer, demonstrating:
 
-✅ **CMOv3 Scalability**: Handles 21M+ combinations in <500ms  
+✅ **CMOv3 Scalability**: handles 21M+ combinations (measured runtimes in the manuscript)  
 ✅ **CMOv4 Flexibility**: Component-based modeling with rich architecture patterns  
 ✅ **Performance Optimization**: Fixed baseline algorithm freezes (40s+ → <10s)  
-✅ **Live Pricing**: Azure Retail API integration with 100% success rate  
+✅ **Pricing**: Azure Retail API integration with static fallbacks  
 ✅ **Realism**: Models complete enterprise architecture with dependencies  
 ✅ **Explainability**: Full transparency preserved at scale with PDF reports  
 ✅ **Expert Knowledge**: 20+ domain-specific rules with minimal overhead  

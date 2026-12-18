@@ -85,7 +85,7 @@ assert len(loose_sols) >= len(tight_sols)
 ```
 
 **Result:** ✅ PASSED  
-**Finding:** Loose constraints: 34 solutions | Tight constraints: 1 solution
+**Finding:** the test asserts only that loose constraints yield at least as many solutions as tight ones
 
 ---
 
@@ -446,10 +446,10 @@ Tests can be integrated into CI/CD pipelines:
 
 ## Validation Summary
 
-### What We've Proven
+### What the tests check
 1. ✅ **CSP Correctness**: All solutions satisfy hard constraints
-2. ✅ **Deduplication Efficiency**: 50% reduction in duplicate solutions
-3. ✅ **Pareto Optimality**: Frontier contains only non-dominated solutions
+2. ✅ **Deduplication**: duplicate solutions are removed
+3. ✅ **Non-dominance**: the returned frontier contains only mutually non-dominated solutions (among the candidates the engine evaluated; not a proof of global optimality)
 4. ✅ **Budget Adaptation**: Thresholds scale to user context (90% rule)
 5. ✅ **Instance Scaling**: Costs correctly multiplied by instance counts
 6. ✅ **Expert System**: Scoring and preferences work correctly

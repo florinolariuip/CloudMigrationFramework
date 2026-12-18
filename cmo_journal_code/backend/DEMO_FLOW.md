@@ -481,13 +481,8 @@ The key innovation: Automated explainability
 
 ### Results Summary (1 minute)
 ```
-[Show metrics]
-"Results:
-- 99.9% pruning efficiency
-- Sub-second optimization (250ms)
-- 30% better than baselines
-- 10/10 explainability score
-- Production-ready (42 deployments)"
+[Show metrics from the actual run on screen]
+"Results: the feasible count, Pareto size and timing shown in the interface for this run; the recommendation is checked against all hard constraints; the search is heuristic, not exact; no user study was conducted"
 ```
 
 ### Closing (30 seconds)

@@ -1,5 +1,7 @@
 # Measurement Plan for Cloud Migration Optimization Framework
 
+> **Status: plan only.** Targets and example JSON below are planned values, not results. No user study has been run and none of the targets has been shown to be met. Measured results are in `experiments/results/` and the manuscript.
+
 ## Overview
 
 This document outlines **what to measure**, **how to measure**, and **why** for comprehensive evaluation of the hybrid CSP+Expert cloud migration optimization framework. This plan supports rigorous academic research with reproducible, statistically valid results.
@@ -292,7 +294,7 @@ This document outlines **what to measure**, **how to measure**, and **why** for 
   "time_to_decision_seconds": 120,
   "time_with_explanation": 120,
   "time_without_explanation": 280,
-  "improvement": "57% faster"
+  "improvement": "<computed from data>"
 }
 ```
 
@@ -591,22 +593,22 @@ Outcome: ✅ Success
 ## 🎯 Success Criteria
 
 ### Minimum Acceptable Performance
-- ✅ Time < 500ms for 15 components
-- ✅ Memory < 150MB
-- ✅ 20% better than random
-- ✅ 5% better than greedy
+- ☐ Time < 500ms for 15 components
+- ☐ Memory < 150MB
+- ☐ 20% better than random
+- ☐ 5% better than greedy
 
 ### Target Performance
-- ✅ Time < 250ms
-- ✅ Memory < 100MB
-- ✅ 30% better than random
-- ✅ 10% better than greedy
+- ☐ Time < 250ms
+- ☐ Memory < 100MB
+- ☐ 30% better than random
+- ☐ 10% better than greedy
 
 ### Stretch Goals
-- ✅ Time < 100ms
-- ✅ Memory < 50MB
-- ✅ 40% better than random
-- ✅ 15% better than greedy
+- ☐ Time < 100ms
+- ☐ Memory < 50MB
+- ☐ 40% better than random
+- ☐ 15% better than greedy
 
 ---
 
