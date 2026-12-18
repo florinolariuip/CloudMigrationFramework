@@ -159,10 +159,17 @@ constraints, rules, Pareto metrics, and explainability, and differ only in
 how latency is modelled (average-case versus critical-path); we treat them
 as two configurations of one pipeline throughout, not as separate systems.
 
-Relative to prior cloud-selection and multi-objective optimisation studies, the
-novelty of \cmo is the tight integration of exact feasibility enforcement,
-interpretable preference modelling, and traceable explanation in a single
-auditable pipeline rather than in disconnected optimisation and reporting stages.
+We are explicit about what the pipeline does \emph{not} claim. It is not an
+optimality-seeking method: on the eighteen-component scenario its recommendation
+is 2.8\% above the exact minimum cost (Section~\ref{sec:experiments}). Its
+contribution is an auditable decision trail: every returned solution is checked
+against the hard constraints, accompanied by the rules that fired, the stages
+that produced it, and the non-dominated alternatives. Exact dynamic programming
+(DP) is used throughout only as a validation instrument, to measure how far
+heuristic outputs are from the true cost minimum and Pareto frontier; it does
+not produce an explanation and is not part of the pipeline. We assess the
+presence of these artefacts (Section~\ref{sec:ui}), not their effect on human
+decisions, which would require a user study that we have not performed.
 
 In summary, this article makes four main contributions. First, it defines a
 concrete system and constraint model for multi-cloud migration planning that
@@ -173,8 +180,10 @@ pipeline, implemented in an openly inspectable codebase, which separates hard
 feasibility from soft preferences and combines rule-based scoring with
 multi-objective Pareto analysis and an interpretable MCDA layer over six quality
 metrics. Third, it introduces an explainability module that produces constraint
-proofs, rule traces, decision paths, and visual artefacts such as cost and
-latency Sankey diagrams and automatically generated PDF reports. Fourth, it
+checks of the returned solution, rule traces, decision paths, and visual
+artefacts such as cost and latency Sankey diagrams and automatically generated
+PDF reports, exposed through a prototype web interface
+(Section~\ref{sec:ui}). Fourth, it
 evaluates the approach empirically on synthetic yet realistic multi-cloud
 architectures with up to eighteen components, comparing \cmo against five
 baseline algorithms, including a tuned genetic algorithm, and it reports
@@ -765,6 +774,124 @@ reviewers, auditors, or technical steering committees.
 \end{figure}
 
 % =========================================================================
+\section{Implementation and User Interface}
+\label{sec:ui}
+
+The pipeline is exposed through a Flask backend and a browser frontend
+(React, served as static files). The frontend is a research prototype whose
+purpose is to make the explanation artefacts of Section~\ref{sec:explain}
+inspectable by an architect without reading code. We include it as evidence
+that the artefacts are produced and rendered by the implementation, \emph{not}
+as evidence of usability: no user study was conducted, and the screenshots
+make no claim about decision quality or user performance (see
+Section~\ref{sec:threats}).
+
+All screenshots were taken on the 18-component scenario of
+Section~\ref{sec:experiments}, with the service catalogue loaded from a frozen
+pricing snapshot fetched on 17~December~2026 (Figure~\ref{fig:ui_banner}). The
+snapshot is not refreshed during a session, so the figures shown are
+reproducible from the repository; they are estimates under that snapshot, not
+current prices. Because the CSP engine samples candidates randomly, the number
+of feasible solutions and the Pareto-set size differ slightly between runs
+(Figures~\ref{fig:ui_pareto} and~\ref{fig:ui_decision} come from separate
+runs and therefore show different counts).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{figs/ui_pricing_banner.jpg}
+  \caption{Interface header: provider sources and the date of the frozen pricing
+  snapshot (17~December~2026) on which every displayed cost depends.}
+  \label{fig:ui_banner}
+\end{figure}
+
+\paragraph{Constraint check.} For the returned solution the interface lists each
+hard constraint (budget, latency, provider count, component coverage) with the
+required value, the actual value, and the margin
+(Figure~\ref{fig:ui_constraints}). This is a verification of the returned
+solution against the constraints, not a statement about optimality.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{figs/ui_constraint_proof.jpg}
+  \caption{Constraint check for the recommended solution (\$821.30/month,
+  14.33\,ms, two providers) under the 17~December~2026 pricing snapshot.}
+  \label{fig:ui_constraints}
+\end{figure}
+
+\paragraph{Decision path.} The six-step decision path records the input and
+output of each stage with its timing (Figure~\ref{fig:ui_decision}). The final
+step states explicitly that the search is heuristic and does not guarantee
+optimality.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{figs/ui_decision_path.jpg}
+  \caption{Final steps of the decision path (Pareto stage, expert ranking,
+  recommendation), with per-stage timing.}
+  \label{fig:ui_decision}
+\end{figure}
+
+\paragraph{Pareto set.} The non-dominated cost--latency alternatives are shown
+as a scatter plot and a list (Figure~\ref{fig:ui_pareto}), so the architect
+sees the trade-off rather than a single answer.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{figs/ui_pareto_top.jpg}
+  \caption{Pareto view: non-dominated solutions, extreme solutions, and the
+  cost--latency plot (snapshot of 17~December~2026).}
+  \label{fig:ui_pareto}
+\end{figure}
+
+\paragraph{Artefact inventory.} The interface contains a table of which
+explanation artefacts each method emits (Figure~\ref{fig:ui_inventory};
+Table~\ref{tab:artefacts}). It is a yes/no inventory of what the implementation
+produces, not a measured explainability score.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{figs/ui_artefact_inventory.jpg}
+  \caption{Inventory of explanation artefacts emitted by each method in this
+  implementation.}
+  \label{fig:ui_inventory}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{What an architect receives from each method in this implementation.
+Optimality is assessed against the exact dynamic-programming (DP) frontier of
+Section~\ref{sec:experiments}; DP is itself a validation instrument and is not
+part of the pipeline.}
+\label{tab:artefacts}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Method & Cost optimal & Constraint check & Rule trace & Decision path \\
+\midrule
+CMOv4 pipeline & no (heuristic) & yes & yes & yes \\
+Exact DP       & yes            & no  & no  & no  \\
+GA             & no (heuristic) & no  & no  & no  \\
+Greedy-Cost    & no             & no  & no  & no  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Known limitation of the legacy expert score.} The expert-rule score
+shown in the interface starts at 100 and is clamped to 150; on our scenarios all
+feasible solutions reach the cap, so this score does not discriminate between
+them. The discriminating ranking is the normalised MCDA of
+Section~\ref{sec:mcda}, which is also available in the interface
+(Figure~\ref{fig:ui_norm}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{figs/ui_normalized_ranking.jpg}
+  \caption{Normalised MCDA ranking of the Pareto solutions (pricing snapshot of
+  17~December~2026).}
+  \label{fig:ui_norm}
+\end{figure}
+
+% =========================================================================
 \section{Experimental Evaluation}
 \label{sec:experiments}
 
@@ -908,6 +1035,9 @@ exact frontier in 4 of 30 runs (\$741.10, 15.67\,ms), on a dominated
 point (\$767.10, 20.11\,ms) in 25 runs and on another (\$827.17, 16.44\,ms) in one;
 none reaches \$740.10. Weighted Sum (\$772.10) and Greedy-Cost (\$761.10) return
 dominated points, and Greedy-Latency (\$826.30) a frontier point.
+Greedy-Cost misses the exact minimum because it picks the cheapest per-service
+price independently and ignores the transfer cost that depends on which
+providers end up in the configuration.
 Our pipeline thus offers feasibility and an auditable trail, not optimality: its
 deterministic recommendation is 2.8\% above the exact minimum cost, while the best
 runs of GA come within 0.14\% of it.
@@ -1815,6 +1945,12 @@ have more complex dependency structures, additional non-functional requirements,
 and organisation-specific constraints that are not captured here. Nonetheless,
 the core structure of components, providers, dependencies, and cost and latency
 objectives is representative of many cloud migration scenarios.
+
+A further limitation concerns the legacy expert score. It starts at 100, adds
+rule points, and is clamped to 150; on our scenarios every feasible solution
+reaches the cap, so it does not discriminate between solutions. We therefore
+base all rankings on the normalised MCDA layer and report the legacy score only
+as a descriptive output of the rule trace.
 
 A second threat concerns pricing and latency data, and we can report this one
 from direct experience rather than as a hypothetical concern. The experiments
