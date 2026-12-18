@@ -2495,6 +2495,36 @@
                   </div>
                 </div>
 
+                {/* MCDA explanation of the recommended solution */}
+                {results.explainability.mcdaExplanation && (() => {
+                  const m = results.explainability.mcdaExplanation;
+                  return (
+                  <div className="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-green-500/20">
+                    <h3 className="text-xl font-semibold text-white mb-1 flex items-center gap-2">⚖️ Why this solution? MCDA ranking</h3>
+                    <p className="text-green-300 text-sm mb-3">
+                      The recommendation is the balanced Pareto point. Under the normalised MCDA over {m.candidates} feasible candidates it ranks <strong>#{m.recommended_rank}</strong> (score {m.recommended_score.toFixed(3)}).
+                      {m.top_ranked.is_recommended ? ' It is also the top-ranked candidate.' : ` The top-ranked candidate is $${m.top_ranked.cost.toFixed(2)} / ${m.top_ranked.latency.toFixed(2)} ms (score ${m.top_ranked.score.toFixed(3)}).`}
+                    </p>
+                    <table className="w-full text-sm text-left">
+                      <thead><tr className="text-green-300 border-b border-white/10">
+                        <th className="py-2">Criterion</th><th>Value</th><th>Utility (0-1)</th><th>Weight</th><th>Contribution</th></tr></thead>
+                      <tbody>
+                        {m.criteria.map((c, i) => (
+                          <tr key={i} className="border-b border-white/5 text-white">
+                            <td className="py-2">{c.criterion}</td>
+                            <td>{c.raw}</td>
+                            <td>{c.discriminates ? c.normalised_utility.toFixed(3) : 'constant across candidates'}</td>
+                            <td>{c.weight}</td>
+                            <td>{c.contribution.toFixed(3)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p className="text-xs text-green-400 mt-3">{m.note}</p>
+                  </div>
+                  );
+                })()}
+
                 {/* Explainability artefact inventory */}
                 <div className="bg-white/10 backdrop-blur-md rounded-xl p-6 border border-green-500/20">
                   <h3 className="text-xl font-semibold text-white mb-3 flex items-center gap-2">

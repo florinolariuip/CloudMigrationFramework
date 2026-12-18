@@ -461,3 +461,67 @@ def compare_explainability() -> Dict[str, Any]:
         },
     }
     return comparison
+
+
+def generate_mcda_explanation(best_solution, feasible_solutions, weights=None) -> Optional[Dict[str, Any]]:
+    """Explain how the recommended solution ranks under the normalised MCDA.
+
+    The recommended solution is the 'balanced' Pareto point. This function does not
+    change that choice: it reports where the solution lands in the MCDA ranking of
+    all feasible candidates (min-max normalisation over that set), the per-criterion
+    contribution to its score, and the gap to the top-ranked candidate. If the
+    MCDA ranks another candidate first, that is reported rather than hidden.
+    Works on deep copies, so the solutions' legacy scores are not modified.
+    """
+    import copy
+    from backend.engines.rules import evaluate_solutions_normalized
+
+    if best_solution is None or not feasible_solutions:
+        return None
+    pool = copy.deepcopy(list(feasible_solutions))
+    ranked, norm = evaluate_solutions_normalized(pool, weights)
+    if not ranked:
+        return None
+    w = norm["weights"]
+    key = lambda x: tuple(sorted(x.configuration.items()))
+    target = key(best_solution)
+    idx = next((i for i, x in enumerate(ranked) if key(x) == target), None)
+    if idx is None:
+        return None
+    me, top = ranked[idx], ranked[0]
+    # (label, weight key, raw value, normalised value, lower_is_better)
+    spec = [
+        ("Cost ($/month)", "cost", me.cost, me.norm_cost, True),
+        ("Latency (ms)", "latency", me.latency, me.norm_latency, True),
+        ("Reliability", "reliability", me.reliability, me.norm_reliability, False),
+        ("Security", "security", me.security_score, me.norm_security, False),
+        ("Vendor lock-in risk", "vendor_risk", me.vendor_lockin_risk, me.norm_vendor_risk, True),
+        ("Scalability", "scalability", me.scalability_score, me.norm_scalability, False),
+    ]
+    criteria = []
+    for label, wk, raw, nv, lower in spec:
+        utility = (1 - nv) if lower else nv
+        criteria.append({
+            "criterion": label,
+            "raw": round(float(raw), 4),
+            "normalised_utility": round(float(utility), 4),
+            "weight": w.get(wk, 0),
+            "contribution": round(w.get(wk, 0) * utility, 4),
+            "discriminates": bool(norm.get(wk + "_max", 0) > norm.get(wk + "_min", 0)),
+        })
+    return {
+        "basis": "min-max normalised MCDA over all feasible candidates of this run",
+        "candidates": len(ranked),
+        "recommended_rank": idx + 1,
+        "recommended_score": round(float(me.score), 4),
+        "top_ranked": {
+            "cost": round(float(top.cost), 2),
+            "latency": round(float(top.latency), 2),
+            "score": round(float(top.score), 4),
+            "is_recommended": idx == 0,
+        },
+        "criteria": criteria,
+        "note": ("The recommendation is the balanced Pareto point; the MCDA rank is reported "
+                 "for transparency and may differ from it. Reliability, security, vendor-risk and "
+                 "scalability values come from the metrics module of this implementation."),
+    }

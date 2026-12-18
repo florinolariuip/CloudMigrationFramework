@@ -63,7 +63,8 @@ from backend.engines.explainability import (
     generate_constraint_proof,
     generate_rule_trace,
     generate_decision_path,
-    compare_explainability
+    compare_explainability,
+    generate_mcda_explanation,
 )
 from backend.engines.sankey import (
     generate_sankey_data,
@@ -1152,6 +1153,7 @@ def _generate_explainability(
     pareto_duration: float,
     feasible_count: int,
     pareto_count: int,
+    feasible_solutions=None,
 ):
     """Generate explainability artifacts for the best solution.
 
@@ -1187,7 +1189,7 @@ def _generate_explainability(
             "ruleTrace": best_solution.ruleTrace,
             "decisionPath": best_solution.decisionPath,
             "comparison": explainability_comparison,
-            "explainabilityScore": 100,
+            "mcdaExplanation": generate_mcda_explanation(best_solution, feasible_solutions),
         }
 
     explainability_duration = time.time() - explainability_start
@@ -1374,6 +1376,7 @@ def optimize():
             pareto_duration,
             len(feasible),
             len(pareto_frontier),
+            feasible,
         )
 
         total_combinations = get_total_combinations()
