@@ -72,7 +72,7 @@ comparison. \cmo does not consistently dominate on this objective, or on raw
 cost and latency, against a tuned genetic-algorithm baseline. \cmo's
 advantage instead lies in properties a single scalar score cannot capture: a
 feasibility-guaranteed recommendation, stable across seeds in our experiments,
-with a fully auditable decision trail; only the decision trail is unique to \cmo, since a
+with an auditable decision trail; only the decision trail is unique to \cmo, since a
 deterministic greedy-cost baseline is also reproducible and feasible. An exhaustive
 enumeration of the Netflix search space (1\,594\,323 configurations) and an
 exact dynamic-programming frontier for the eighteen-component scenario quantify
@@ -84,8 +84,10 @@ multi-cloud pricing, shows that the heuristic frontier can nevertheless
 coincide with the exact one when the space is small: its two points are
 both Pareto-optimal and its minimum-cost point equals the exact optimum. Overall, results indicate that a
 constraint-centric hybrid pipeline trades a small, data-dependent gap in raw
-optimisation quality for substantially improved transparency and an auditable decision trail,
-with determinism and feasibility of returned solutions, making it particularly suitable for regulated
+optimisation quality for an auditable decision trail that the baselines do not
+produce, with feasibility of returned solutions and a top-ranked result that was
+stable across seeds in our experiments. Whether this trail helps practitioners
+was not tested (no user study), but it is the property most relevant to regulated
 and risk-sensitive migration contexts where a decision must be justified,
 not just computed.}
 
