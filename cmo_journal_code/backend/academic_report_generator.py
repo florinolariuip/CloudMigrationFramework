@@ -263,8 +263,8 @@ class AcademicReportGenerator:
             ['<b>Metric</b>', '<b>Value</b>'],
             ['Total Solutions Generated', str(len(solutions))],
             ['Pareto Frontier Size', str(len(v4_data.get('pareto_frontier', [])))],
-            ['Optimal Cost', f"${safe_float(top_solution.get('cost', 0)):,.2f}/month"],
-            ['Optimal Latency', f"{safe_float(top_solution.get('latency', 0)):.2f} ms"],
+            ['Recommended Cost', f"${safe_float(top_solution.get('cost', 0)):,.2f}/month"],
+            ['Recommended Latency', f"{safe_float(top_solution.get('latency', 0)):.2f} ms"],
             ['Multi-Cloud Providers', str(safe_int(top_solution.get('providers', 0)))],
             ['Optimization Score', f"{safe_float(top_solution.get('score', 0)):.2f}/100"]
         ]
@@ -301,14 +301,13 @@ class AcademicReportGenerator:
         This paper presents a novel hybrid optimization framework for automated cloud migration 
         decision-making, combining Constraint Satisfaction Problem (CSP) solving with Pareto 
         multi-objective optimization. The framework addresses the NP-hard problem of selecting 
-        optimal cloud services across multiple providers while simultaneously minimizing cost 
+        suitable cloud services across multiple providers while simultaneously minimizing cost 
         and latency. We employ a three-stage approach: (1) CSP-based feasibility filtering to 
         eliminate invalid configurations, (2) expert system rule evaluation for domain-specific 
         scoring, and (3) Pareto frontier analysis for multi-objective trade-off visualization. 
-        Experimental results demonstrate the framework's ability to generate diverse solution 
-        spaces, identify non-dominated solutions, and provide explainable recommendations. 
-        The system achieves 50% deduplication efficiency and maintains sub-second response times 
-        for practical problem sizes. We discuss the framework's advantages over existing approaches, 
+        The framework generates feasible solution sets, identifies non-dominated solutions among them, 
+        and emits explanation artefacts (constraint checks, rule traces, decision path). 
+        It is a heuristic method and does not guarantee a globally optimal solution. We discuss the framework's advantages over existing approaches, 
         its current limitations, and directions for future research.
         """
         
@@ -371,8 +370,8 @@ class AcademicReportGenerator:
         contribution_text = """
         <b>Key Contributions:</b><br/>
         • A scalable hybrid optimization framework combining CSP, expert rules, and Pareto analysis<br/>
-        • Efficient deduplication mechanism reducing solution space by 50% on average<br/>
-        • Real-time multi-cloud pricing integration for accurate cost estimation<br/>
+        • Deduplication of identical configurations before Pareto analysis<br/>
+        • Multi-cloud pricing integration (public APIs where reachable, documented static prices otherwise) for cost estimation<br/>
         • Explainability features providing transparency into selection rationale<br/>
         • Comprehensive validation through unit tests and sensitivity analysis
         """
@@ -471,8 +470,8 @@ class AcademicReportGenerator:
         scoring_explanation = """
         where wⱼ are weights for different criteria (cost efficiency, performance, reliability, 
         architectural patterns) and rⱼ(x) are rule-based evaluation functions derived from 
-        expert system knowledge. This hybrid approach combines mathematical optimality with 
-        domain-specific expertise.
+        expert system knowledge. This hybrid approach combines rule-based scoring with 
+        domain-specific expertise; it does not guarantee optimality.
         """
         elements.append(Paragraph(scoring_explanation, self.styles['AcademicBody']))
         elements.append(Spacer(1, 0.2*inch))
@@ -539,7 +538,7 @@ Output: Feasible solutions F
         dedup_text = """
         Raw CSP solutions often contain duplicates (identical service selections represented 
         differently due to variable ordering). We employ configuration hashing to identify and 
-        remove duplicates, achieving an average 50% reduction in solution count.
+        remove duplicates; the reduction depends on the run.
         """
         elements.append(Paragraph(dedup_text, self.styles['AcademicBody']))
         
@@ -650,7 +649,7 @@ Output: Pareto frontier P
             ['Pareto Coverage', f"{safe_float(metrics.get('coverage_rate', 0)):.1f}%", 'Frontier coverage of objective space'],
             ['Hypervolume', f"{safe_float(metrics.get('hypervolume', 0)):.2f}", 'Quality indicator (higher is better)'],
             ['Spacing Metric', f"{safe_float(metrics.get('spacing', 0)):.2f}", 'Distribution uniformity (lower is better)'],
-            ['Best Solution Cost', f"${safe_float(top_solution.get('cost', 0)):,.2f}/mo", 'Optimal monthly cost'],
+            ['Best Solution Cost', f"${safe_float(top_solution.get('cost', 0)):,.2f}/mo", 'Estimated monthly cost of the top-ranked solution'],
             ['Best Solution Latency', f"{safe_float(top_solution.get('latency', 0)):.2f} ms", 'Expected average latency'],
             ['Generation Time', f"{safe_float(v4_data.get('metadata', {}).get('execution_time_ms', 0)):.0f} ms", 'Total computation time']
         ]
@@ -696,7 +695,7 @@ Output: Pareto frontier P
                 chart_note = """
                 <i>[Pareto Frontier Chart: Cost vs Latency Trade-off Space]</i><br/>
                 The chart shows feasible solutions (gray), Pareto frontier (blue line), and the 
-                selected optimal solution (gold star). The frontier represents the efficiency 
+                selected solution (gold star). The frontier represents the efficiency 
                 boundary where no solution can improve both objectives simultaneously.
                 """
                 elements.append(Paragraph(chart_note, self.styles['Citation']))
@@ -818,9 +817,7 @@ Output: Pareto frontier P
         <b>3. Explainability by Design:</b> Every solution includes traceable explanations showing 
         which constraints, rules, and Pareto criteria influenced selection, enabling trust and 
         debugging.<br/>
-        <b>4. Scalability through Deduplication:</b> The configuration hashing technique achieves 
-        50% duplicate reduction with O(N) complexity, enabling efficient processing of large 
-        solution spaces.
+        <b>4. Deduplication:</b> Configuration hashing removes duplicate solutions in O(N) time.
         """
         elements.append(Paragraph(novelty_text, self.styles['AcademicBody']))
         elements.append(Spacer(1, 0.2*inch))
@@ -912,15 +909,13 @@ Output: Pareto frontier P
         multi-dimensional nature of cloud service selection.
         <br/><br/>
         Experimental results demonstrate the framework's effectiveness: generation of {len(solutions)} 
-        feasible solutions with 50% deduplication efficiency, identification of {len(pareto_frontier)} 
-        Pareto-optimal configurations, and sub-second computation times suitable for interactive 
-        use. The integration of real-time pricing and explainability features distinguishes CMOv4 
-        from purely academic approaches, making it practical for production deployment.
+        feasible solutions and identification of {len(pareto_frontier)} 
+        non-dominated configurations among them. The report describes one run of a research prototype; 
+        costs are estimates and no optimality or user-benefit claim is made.
         <br/><br/>
         The hybrid architecture leverages complementary strengths: CSP ensures constraint satisfaction, 
         expert rules encode domain knowledge, and Pareto analysis visualizes trade-offs. This 
-        synthesis provides both mathematical rigor and practical utility, bridging the gap between 
-        optimization theory and operational needs.
+        synthesis provides a transparent decision trail for one run.
         <br/><br/>
         While limitations exist—particularly in handling uncertainty, dynamic workloads, and 
         many-objective scenarios—the framework establishes a solid foundation for future research. 

@@ -157,7 +157,7 @@ class CMOv4ReportGenerator:
         ))
         elements.append(Spacer(1, 0.2*inch))
         elements.append(Paragraph(
-            "<b>Optimal Solution Report</b>",
+            "<b>Top-ranked Solution Report</b>",
             ParagraphStyle(
                 'Subtitle',
                 parent=self.styles['Normal'],
@@ -214,9 +214,9 @@ class CMOv4ReportGenerator:
         main_providers = ', '.join([f"{k} ({v} services)" for k, v in provider_dist.items()])
         
         summary_text = f"""
-        This report presents the optimal cloud migration solution selected by the Cloud Migration 
+        This report presents the top-ranked cloud migration solution selected by the Cloud Migration 
         Optimizer v4 (CMOv4) system. The solution was chosen from {scenario_info.get('total_solutions', 'multiple')} 
-        feasible configurations after rigorous multi-objective optimization considering cost, performance, 
+        feasible configurations after heuristic multi-objective evaluation considering cost, performance, 
         and architectural best practices.
         <br/><br/>
         <b>Key Highlights:</b><br/>
@@ -244,7 +244,7 @@ class CMOv4ReportGenerator:
         elements.append(Paragraph("Component-to-Service Mapping", self.styles['SubsectionHeader']))
         
         intro_text = """
-        The following table shows the optimal service selection for each component in your 
+        The following table shows the selected service for each component in your 
         architecture. Each service was selected based on cost-performance trade-offs, provider 
         capabilities, and integration compatibility.
         """
@@ -411,11 +411,11 @@ class CMOv4ReportGenerator:
         
         # Selection factors
         factors = [
-            ("Cost Efficiency", f"${cost:,.2f}/month represents optimal value for required capabilities", "✓"),
+            ("Cost Efficiency", f"${cost:,.2f}/month is the estimated cost of this configuration (not shown to be minimal)", "✓"),
             ("Performance", f"{latency:.1f}ms latency meets your {max_latency:.1f}ms requirement", "✓"),
             ("Scalability", f"Architecture supports horizontal scaling across {providers} provider(s)", "✓"),
-            ("Reliability", "High availability through managed services and geographic distribution", "✓"),
-            ("Complexity Management", f"{len(solution.get('configuration', {}))} integrated services with proven compatibility", "✓"),
+            ("Reliability", "Reliability is not differentiated across candidates in this model", "✓"),
+            ("Complexity Management", f"{len(solution.get('configuration', {}))} selected services (compatibility checked only against the encoded dependency rules)", "✓"),
         ]
         
         factor_data = [['<b>Factor</b>', '<b>Details</b>', '<b>Status</b>']]
@@ -472,7 +472,7 @@ class CMOv4ReportGenerator:
         • <b>Dependency Constraints:</b> All service dependencies are satisfied<br/>
         <br/>
         These constraints were enforced through Constraint Satisfaction Problem (CSP) solving, 
-        ensuring mathematical feasibility before evaluation.
+        so every returned solution satisfies the encoded constraints.
         """
         elements.append(Paragraph(constraint_text, self.styles['BodyJustified']))
         elements.append(Spacer(1, 0.15*inch))
@@ -493,9 +493,7 @@ class CMOv4ReportGenerator:
         elements.append(Paragraph("Pareto Multi-Objective Optimization", self.styles['SubsectionHeader']))
         
         pareto_text = """
-        This solution exists on the Pareto frontier, meaning no other solution can improve one 
-        objective (cost, latency, or reliability) without degrading another. It represents an 
-        optimal trade-off point that cannot be strictly dominated by any alternative configuration.
+        Pareto analysis was run on the feasible set. The top-ranked solution by expert score is not guaranteed to be non-dominated: check its position against the frontier chart and the Pareto list in the interface.
         """
         elements.append(Paragraph(pareto_text, self.styles['BodyJustified']))
         elements.append(Spacer(1, 0.2*inch))

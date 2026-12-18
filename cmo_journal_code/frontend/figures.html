@@ -79,7 +79,7 @@
     <h2 style="margin-bottom:0;">NSGA-II Results</h2>
     <div style="margin-bottom:10px; color:#60a5fa; font-size:15px;">
       <b>NSGA-II</b> (Non-dominated Sorting Genetic Algorithm II) is a popular multi-objective evolutionary algorithm. It sorts solutions by dominance and crowding distance, evolving a diverse Pareto front. NSGA-II is well-suited for problems where you want a spread of trade-off solutions.<br>
-      <span style="color:#3b82f6;">NSGA-II uses genetic operations and non-dominated sorting to find optimal trade-offs.</span>
+      <span style="color:#3b82f6;">NSGA-II uses genetic operations and non-dominated sorting to search for non-dominated trade-offs.</span>
     </div>
     <div class="card markdown-body" id="nsga2Card">
       <div class="loading">Loading NSGA-II results…</div>
@@ -249,11 +249,16 @@
             </table>`;
             // Card-based display for MOEA/D solutions
             const numSolutions = rows.length - 1;
+            const pts = rows.slice(1).map(r => r.split(',').slice(1,3).map(Number));
+            const distinct = new Set(pts.map(p => p.join('|'))).size;
+            const interp = distinct === 1
+              ? 'In this run every returned solution has the same cost and latency, so the file shows a single trade-off point. The cause was not diagnosed here.'
+              : `${distinct} distinct cost/latency points among ${numSolutions} rows in this run.`;
             const explanation = `<div style='margin-bottom:18px;color:#93c5fd;font-size:15px;'>
-              <b>MOEA/D Results:</b> Multi-Objective Evolutionary Algorithm based on Decomposition was run to find Pareto-optimal solutions for cloud migration, optimizing for both cost and latency.<br>
+              <b>MOEA/D Results:</b> Multi-Objective Evolutionary Algorithm based on Decomposition was run on this scenario, optimizing cost and latency; it is a heuristic and its output is not guaranteed to be the true Pareto front.<br>
               <b>Number of solutions found:</b> ${numSolutions}<br>
-              <b>What was run:</b> MOEA/D explored many possible service configurations, seeking trade-offs where no solution is strictly better in both objectives.<br>
-              <b>Interpretation:</b> In this run, all solutions have identical cost and latency values. This suggests the search space is highly constrained, the objectives or constraints are set so only one configuration is feasible and optimal, or the algorithm parameters (population size, generations) are too low for meaningful exploration.<br>
+              <b>What was run:</b> MOEA/D searched service configurations for non-dominated cost/latency trade-offs.<br>
+              <b>Interpretation:</b> ${interp}<br>
               <b>What to do next:</b> Try increasing population size and generations, or vary constraints and scenario parameters to reveal more diverse trade-offs.<br>
             </div>`;
             // Parse rows for cards
