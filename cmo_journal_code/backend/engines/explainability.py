@@ -66,8 +66,8 @@ def generate_constraint_proof(
     """
     Generate proof that solution satisfies all hard constraints
     
-    This demonstrates CSP's guarantee - unlike heuristic/GA methods,
-    we can PROVE constraint satisfaction with mathematical certainty.
+    Each hard constraint is re-checked on the returned solution and reported with its
+    margin. This verifies feasibility of that solution; it says nothing about optimality.
     
     Returns list of constraint checks with evidence
     """
@@ -406,10 +406,9 @@ def generate_decision_path(
             input_data={"ranked_solutions": 1},
             output_data={
                 "recommended_solution": asdict(best_solution),
-                "confidence": "high",
-                "constraint_satisfaction": "guaranteed"
+                "constraint_satisfaction": "verified for this solution"
             },
-            reasoning=f"Selected solution with cost ${best_solution.cost:.2f}, latency {best_solution.latency:.2f}ms, score {best_solution.score}. All constraints satisfied with mathematical certainty.",
+            reasoning=f"Selected solution with cost ${best_solution.cost:.2f}, latency {best_solution.latency:.2f}ms, score {best_solution.score}. All hard constraints were checked and are satisfied for this solution; the search itself is heuristic and does not guarantee optimality.",
             time_ms=0.01
         ))
     
@@ -418,93 +417,47 @@ def generate_decision_path(
 
 def compare_explainability() -> Dict[str, Any]:
     """
-    Compare explainability of CSP+Expert vs baseline methods
-    
-    This quantifies the interpretability advantage for the journal paper.
+    Inventory of the explanation artefacts that each method emits in THIS implementation.
+
+    This is a capability list (yes/no per artefact), not a measured explainability score
+    and not the result of a user study. Only the CSP+Expert pipeline calls the functions in
+    this module; the baselines in engines/baselines.py return only the selected solution.
     """
-    comparison = {
-        "methods": {
-            "CSP+Expert": {
-                "explainability_score": 100,
-                "transparency": "Full",
-                "features": [
-                    "Constraint satisfaction proof with margins",
-                    "Rule firing trace with weights and reasoning",
-                    "Complete decision path with timing",
-                    "Evidence-based scoring",
-                    "Deterministic and reproducible"
-                ],
-                "auditability": "Complete audit trail available",
-                "interpretability": "Every decision explained with evidence",
-                "trust": "High - Mathematical guarantees + explicit reasoning"
-            },
-            "Random": {
-                "explainability_score": 5,
-                "transparency": "None",
-                "features": [
-                    "Random selection - no reasoning"
-                ],
-                "auditability": "No audit trail",
-                "interpretability": "Cannot explain why solution was chosen",
-                "trust": "None - arbitrary selection"
-            },
-            "Greedy-Cost": {
-                "explainability_score": 30,
-                "transparency": "Partial",
-                "features": [
-                    "Always picks cheapest option",
-                    "Simple heuristic visible"
-                ],
-                "auditability": "Minimal - can trace cheapest picks",
-                "interpretability": "Single-objective logic understandable but ignores constraints",
-                "trust": "Low - may violate constraints, no guarantee"
-            },
-            "Greedy-Latency": {
-                "explainability_score": 30,
-                "transparency": "Partial",
-                "features": [
-                    "Always picks fastest option",
-                    "Simple heuristic visible"
-                ],
-                "auditability": "Minimal - can trace fastest picks",
-                "interpretability": "Single-objective logic understandable but ignores constraints",
-                "trust": "Low - may violate constraints, no guarantee"
-            },
-            "Genetic-Algorithm": {
-                "explainability_score": 10,
-                "transparency": "Opaque",
-                "features": [
-                    "Evolutionary process",
-                    "Fitness function visible but complex",
-                    "Crossover/mutation stochastic"
-                ],
-                "auditability": "Limited - can track generations but not decision reasoning",
-                "interpretability": "Black-box - cannot explain why specific solution emerged",
-                "trust": "Low - stochastic process, no guarantees"
-            },
-            "Weighted-Sum": {
-                "explainability_score": 40,
-                "transparency": "Moderate",
-                "features": [
-                    "Linear combination of objectives",
-                    "Weights visible"
-                ],
-                "auditability": "Partial - can see weights but not constraint handling",
-                "interpretability": "Mathematical formula clear but may violate constraints",
-                "trust": "Moderate - transparent scoring but no constraint guarantee"
-            }
-        },
-        "summary": {
-            "advantage": "CSP+Expert provides 2-10x higher explainability score than baselines",
-            "unique_features": [
-                "Only method with constraint satisfaction proof",
-                "Only method with complete rule trace",
-                "Only method with full decision path",
-                "Only method with guaranteed constraint satisfaction"
-            ],
-            "academic_impact": "Addresses critical gap in interpretable AI for enterprise decision-making",
-            "practical_impact": "Enables regulatory compliance, stakeholder trust, and decision audits"
-        }
+    artefact_names = [
+        "Constraint-satisfaction proof (required vs. actual, margin)",
+        "Rule-firing trace (rule, weight, evidence, points)",
+        "Step-by-step decision path with timing",
+        "Pareto set of non-dominated alternatives",
+    ]
+    emits_all = {name: True for name in artefact_names}
+    emits_none = {name: False for name in artefact_names}
+    notes = {
+        "CSP+Expert": "Emits all four artefacts for the returned solution.",
+        "Random": "Returns a solution only.",
+        "Greedy-Cost": "Returns a solution only (the rule 'cheapest option per component' is documented in the code).",
+        "Greedy-Latency": "Returns a solution only (the rule 'fastest option per component' is documented in the code).",
+        "Genetic-Algorithm": "Returns a solution only (fitness function is documented in the code).",
+        "Weighted-Sum": "Returns a solution only (the weights are documented in the code).",
     }
-    
+    methods = {}
+    for name, note in notes.items():
+        artefacts = dict(emits_all if name == "CSP+Expert" else emits_none)
+        methods[name] = {
+            "artefacts": artefacts,
+            "artefact_count": sum(artefacts.values()),
+            "note": note,
+        }
+    comparison = {
+        "artefact_names": artefact_names,
+        "methods": methods,
+        "summary": {
+            "basis": "Capability inventory of this implementation; not a measured explainability score and not a user study.",
+            "unique_features": [
+                "Only method in this implementation that emits a constraint-satisfaction proof for its solution",
+                "Only method in this implementation that emits a rule-firing trace",
+                "Only method in this implementation that emits a step-by-step decision path",
+            ],
+            "caveat": "Whether these artefacts improve real migration decisions has not been tested with practitioners.",
+        },
+    }
     return comparison
