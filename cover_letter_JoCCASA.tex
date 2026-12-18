@@ -1,0 +1,97 @@
+\documentclass[11pt,a4paper]{letter}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{url}
+\usepackage[expansion=false]{microtype}
+
+\geometry{top=1.8cm, bottom=1.8cm, left=2.8cm, right=2.8cm}
+\pagestyle{empty}
+
+\address{
+  Florin Olariu and Lenu\c{t}a Alboaie \\
+  Faculty of Computer Science \\
+  Alexandru Ioan Cuza University \\
+  Ia\c{s}i, Romania \\
+  \texttt{florin.olariu@info.uaic.ro; lenuta.alboaie@info.uaic.ro} \\[6pt]
+  Cosmin Bonchi\c{s} \\
+  Faculty of Computer Science \\
+  West University of Timi\c{s}oara \\
+  Timi\c{s}oara, Romania \\
+  \texttt{cosmin.bonchis@e-uvt.ro}
+}
+
+\date{December 2026}
+
+\begin{document}
+
+\begin{letter}{
+  The Editors \\
+  \textit{Journal of Cloud Computing: Advances, Systems and Applications} \\
+  SpringerOpen
+}
+
+\opening{Dear Editors,}
+
+We submit for your consideration the manuscript
+
+\begin{center}
+  \textbf{Transparent Multi-Cloud Migration Planning:\\
+  A CSP--Expert--Pareto Decision Pipeline}
+\end{center}
+
+\noindent
+by Florin Olariu, Lenu\c{t}a Alboaie, and Cosmin Bonchi\c{s}, as an original
+research article. The manuscript is not under consideration by any other
+journal.
+
+\medskip
+\textbf{Problem and approach.} Enterprise architects planning a multi-cloud
+migration must satisfy hard constraints on cost, latency, and provider count,
+and must be able to justify the resulting design to technical and
+non-technical stakeholders. Metaheuristic optimisers explore the space well but
+offer little explanation of their output. We present a decision pipeline that
+separates hard feasibility (constraint satisfaction) from soft preferences
+(expert rules and a normalised multi-criteria analysis) and exposes the
+non-dominated cost--latency alternatives, together with a constraint check of
+the returned solution, a rule trace, and a step-by-step decision path.
+
+\medskip
+\textbf{What the paper claims, and what it does not.}
+\begin{itemize}
+  \item The pipeline is \emph{not} presented as an optimality-seeking method.
+        We compare it with exact dynamic-programming frontiers (13- and
+        18-component scenarios) and report the gap: on the 18-component
+        scenario its recommendation is 2.8\% above the exact minimum cost,
+        and a tuned genetic algorithm comes closer on cost.
+  \item Its contribution is an auditable decision trail: every returned
+        solution is verified against the hard constraints and accompanied by
+        the artefacts above. We evaluate the presence of these artefacts in
+        the implementation, not their effect on human decisions; no user
+        study was performed, and the manuscript says so.
+  \item All baselines are re-scored on the same six-criterion MCDA objective,
+        so every comparison states which objective is being compared.
+  \item Pricing data come from a snapshot taken on 17~December~2026; we report
+        costs as estimates under that snapshot and discuss the sensitivity of
+        the comparisons to pricing data in the threats-to-validity section.
+\end{itemize}
+
+\medskip
+\textbf{Fit with the journal.} The work addresses cloud service selection,
+multi-cloud architecture, and decision support, which are core topics of the
+journal. A prototype web interface exposing the explanation artefacts is
+described in the paper.
+
+\medskip
+\textbf{Reproducibility.} The implementation, experiment scripts, result
+files, and the pricing snapshot used for all reported figures are available in
+the public repository referenced in the Declarations section of the manuscript.
+
+\medskip
+\textbf{Declarations.} All authors have approved the manuscript and agree with its submission. Competing interests, funding, and data availability are declared in the manuscript.
+
+\closing{Sincerely,}
+
+\end{letter}
+\end{document}
