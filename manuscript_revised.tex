@@ -843,6 +843,26 @@ sees the trade-off rather than a single answer.
   \label{fig:ui_pareto}
 \end{figure}
 
+\paragraph{Why this solution.} The recommended solution is the balanced
+Pareto point. The interface also places it in the normalised MCDA ranking of all
+feasible candidates of the run and lists, per criterion, its value, normalised
+utility, weight, and contribution to the score (Figure~\ref{fig:ui_mcda}). In
+the run shown, the recommended solution ranks second of 38 (score 0.673), just
+behind the other Pareto point (\$826.30, 14.00\,ms, score 0.676); the interface
+reports this rather than hiding it. Reliability, security and scalability are
+constant across the candidates in this run, so the ranking is driven by cost,
+latency and vendor-risk. Because the CSP engine samples candidates at random,
+these figures vary between runs.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{figs/ui_mcda_explanation.jpg}
+  \caption{MCDA explanation of the recommended solution: rank among feasible
+  candidates and per-criterion contributions (single run, pricing snapshot of
+  17~December~2026).}
+  \label{fig:ui_mcda}
+\end{figure}
+
 \paragraph{Artefact inventory.} The interface contains a table of which
 explanation artefacts each method emits (Figure~\ref{fig:ui_inventory};
 Table~\ref{tab:artefacts}). It is a yes/no inventory of what the implementation
