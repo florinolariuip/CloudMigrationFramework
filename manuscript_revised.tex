@@ -79,8 +79,9 @@ exact dynamic-programming frontier for the eighteen-component scenario quantify
 what the heuristic search gives up: it is not exact, and on the
 eighteen-component scenario its top-ranked solution is 2.8\% above the exact
 minimum cost. A real-world Netflix
-streaming-architecture case study, built from public documentation and a dated
-snapshot (17~December~2026) of public multi-cloud pricing, shows that the heuristic frontier can nevertheless
+streaming-architecture case study, built from public documentation and multi-cloud
+pricing retrieved through public APIs on 17~December~2026 (a dated snapshot; the
+pipeline can also be run on live prices), shows that the heuristic frontier can nevertheless
 coincide with the exact one when the space is small: its two points are
 both Pareto-optimal and its minimum-cost point equals the exact optimum. Overall, results indicate that a
 constraint-centric hybrid pipeline trades a small, data-dependent gap in raw
@@ -1946,7 +1947,7 @@ direct and harder to maintain.
 The Netflix case study further illustrates the framework on a real-world
 scenario with 13~components drawn from publicly documented Netflix
 services~\cite{aws_netflix,netflix_zuul,netflix_atlas,netflix_titus,netflix_openconnect}
-and a dated snapshot of public cloud pricing. \cmo identified hybrid configurations that are
+and public cloud pricing retrieved on 17~December~2026 (a dated snapshot; the pipeline can also be run on live prices). \cmo identified hybrid configurations that are
 Pareto-competitive with Netflix's current all-AWS deployment, surfaced the
 vendor lock-in penalties for AWS-specific services (Kinesis, DynamoDB, EKS),
 and completed the full pipeline in under 50\,ms using the pre-fetched pricing snapshot.
@@ -2143,7 +2144,8 @@ seeds ($\sigma=0$; its runtime still varied, 89--157\,ms), whereas the stochasti
 baselines GA and Random exhibit run-to-run variance in cost
 (Table~\ref{tab:stats}); this stability in our experiment, not superior optimisation
 quality, is the property we emphasise for governance and audit use cases. The
-real-world Netflix case study with 13~components and a dated snapshot of public cloud pricing
+real-world Netflix case study with 13~components and public cloud pricing retrieved on 17~December~2026
+(a dated snapshot; the pipeline can also be run on live prices)
 further illustrates the approach on an operational scenario, showing that
 \cmo identifies hybrid multi-cloud configurations that are Pareto-competitive
 with current single-provider deployments; it is a reproducible worked example
@@ -2227,7 +2229,12 @@ Section~\ref{sec:model} are publicly available in the project repository~\cite{c
 \texttt{CMO\_Netflix}). The
 pricing snapshot and all regenerated experiment result files underlying the
 tables in this paper are included in that repository under
-\texttt{cmo\_journal\_code/experiments/results/}.
+\texttt{cmo\_journal\_code/experiments/results/}. To re-run the experiments on
+current prices, \texttt{cmo\_journal\_code/fetch\_live\_pricing.py} retrieves
+the providers' public prices into a new snapshot file, and
+\texttt{cmo\_journal\_code/run\_experiments\_live\_snapshot.py} re-runs the
+experiment suite on that snapshot; results will differ from those reported
+here whenever prices have changed.
 
 \subsection*{Competing interests}
 The authors declare no competing interests.
